@@ -1,10 +1,11 @@
-# Lectrote
+# Lectrote (lectrote-cn)
 <img style="float:right;" src="icon-128.png" alt="Lectrote logo: purple compass">
 
 ### The IF interpreter in an [Electron][] shell
 
 - Version 1.5.6
 - Created by Andrew Plotkin <erkyrath@eblong.com>
+- 中文本地化 & 自动翻译 by gpchn
 - [Download the latest Lectrote app][releases]
 
 [Electron]: https://www.electronjs.org

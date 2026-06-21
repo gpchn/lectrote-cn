@@ -26,7 +26,7 @@
     "zmachine",
     "ink"
   ],
-  "author": "Andrew Plotkin <erkyrath@eblong.com>",
+  "author": "Andrew Plotkin <erkyrath@eblong.com>, gpchn",
   "license": "MIT",
   "bugs": {
     "url": "https://github.com/erkyrath/lectrote/issues"
