@@ -1,6 +1,6 @@
 'use strict';
 
-var translate_api = null;
+var https = require('https');
 var fs = null;
 var path_mod = null;
 var translationEnabled = true;
@@ -14,15 +14,20 @@ var processing = false;
 var activeCount = 0;
 var MAX_CONCURRENT = 2;
 
+// Bing API state
+var bingIG = null;
+var bingIID = null;
+var bingToken = null;
+var bingKey = null;
+var bingSubdomain = 'cn';
+var bingTokenExpiry = 0;
+
+var UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+
 // --- Init ---
 try {
     fs = require('fs');
     path_mod = require('path');
-} catch(e) {
-    console.error('[translator] fs/path unavailable');
-}
-
-try {
     var electron = require('electron');
     var app = electron.app || (electron.remote && electron.remote.app);
     if (app) {
@@ -35,11 +40,85 @@ try {
     }
 } catch(e) {}
 
-try {
-    translate_api = require('bing-translate-api');
-    console.log('[translator] bing-translate-api loaded');
-} catch(e) {
-    console.error('[translator] bing-translate-api NOT available:', e.message);
+// --- HTTP helpers (native https, follow redirects) ---
+function httpGet(url) {
+    return new Promise(function(resolve, reject) {
+        https.get(url, { headers: { 'User-Agent': UA }, timeout: 10000 }, function(res) {
+            if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+                return httpGet(res.headers.location).then(resolve).catch(reject);
+            }
+            var body = '';
+            res.on('data', function(c) { body += c; });
+            res.on('end', function() { resolve(body); });
+        }).on('error', reject);
+    });
+}
+
+function httpPost(url, bodyStr) {
+    return new Promise(function(resolve, reject) {
+        var u = new URL(url);
+        var req = https.request({
+            hostname: u.hostname, port: 443,
+            path: u.pathname + u.search, method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'Content-Length': Buffer.byteLength(bodyStr),
+                'User-Agent': UA,
+                'Origin': 'https://' + bingSubdomain + '.bing.com',
+                'Referer': 'https://' + bingSubdomain + '.bing.com/translator'
+            },
+            timeout: 10000
+        }, function(res) {
+            var body = '';
+            res.on('data', function(c) { body += c; });
+            res.on('end', function() { resolve(body); });
+        });
+        req.on('error', reject);
+        req.on('timeout', function() { req.destroy(); reject(new Error('timeout')); });
+        req.write(bodyStr);
+        req.end();
+    });
+}
+
+// --- Bing API ---
+function fetchBingToken() {
+    if (bingIG && bingToken && Date.now() < bingTokenExpiry) {
+        return Promise.resolve();
+    }
+    return httpGet('https://www.bing.com/translator').then(function(body) {
+        var igMatch = body.match(/IG:"([^"]+)"/);
+        var iidMatch = body.match(/data-iid="([^"]+)"/);
+        var paramsMatch = body.match(/params_AbusePreventionHelper\s?=\s?([^\]]+\])/);
+        if (!igMatch || !iidMatch || !paramsMatch) {
+            throw new Error('failed to parse Bing page');
+        }
+        var params = JSON.parse(paramsMatch[1]);
+        bingIG = igMatch[1];
+        bingIID = iidMatch[1];
+        bingKey = params[0];
+        bingToken = params[1];
+        bingTokenExpiry = Date.now() + params[2];
+        console.log('[translator] Bing token acquired');
+    });
+}
+
+function bingTranslate(text) {
+    return fetchBingToken().then(function() {
+        var bodyStr = 'fromLang=en&text=' + encodeURIComponent(text) +
+            '&token=' + encodeURIComponent(bingToken) +
+            '&key=' + bingKey +
+            '&to=zh-Hans&tryFetchingGenderDebiasedTranslations=true';
+
+        var apiUrl = 'https://' + bingSubdomain + '.bing.com/ttranslatev3?isVertical=1&IG=' + bingIG + '&IID=' + bingIID;
+
+        return httpPost(apiUrl, bodyStr);
+    }).then(function(body) {
+        var json = JSON.parse(body);
+        if (json[0] && json[0].translations && json[0].translations[0]) {
+            return json[0].translations[0].text;
+        }
+        throw new Error('unexpected response');
+    });
 }
 
 // --- Game ID ---
@@ -69,11 +148,9 @@ function loadGameCache(gameId) {
             for (var i = start; i < entries.length; i++) {
                 memoryCache.set(entries[i][0], entries[i][1]);
             }
-            console.log('[translator] loaded ' + memoryCache.size + ' translations for ' + gameId);
+            console.log('[translator] loaded ' + memoryCache.size + ' cached translations');
         }
-    } catch(e) {
-        console.log('[translator] cache load error:', e.message);
-    }
+    } catch(e) {}
 }
 
 function saveGameCache() {
@@ -98,14 +175,13 @@ function setGame(gamePath, gameSignature) {
     if (newId !== currentGameId) {
         currentGameId = newId;
         loadGameCache(newId);
-        console.log('[translator] game:', newId);
     }
 }
 
-// --- Translation ---
+// --- Translation queue ---
 function translateText(text) {
     if (!text || !text.trim()) return Promise.resolve(text);
-    if (!translationEnabled || !translate_api) return Promise.resolve(text);
+    if (!translationEnabled) return Promise.resolve(text);
     if (memoryCache.has(text)) return Promise.resolve(memoryCache.get(text));
     if (text.trim().length < 2) return Promise.resolve(text);
 
@@ -122,9 +198,8 @@ function processQueue() {
     var item = queue.shift();
     activeCount++;
 
-    translate_api.translate(item.text, 'en', 'zh-Hans')
-        .then(function(res) {
-            var translated = res.translation || item.text;
+    bingTranslate(item.text)
+        .then(function(translated) {
             memoryCache.set(item.text, translated);
             if (memoryCache.size > MAX_CACHE_PER_GAME) {
                 memoryCache.delete(memoryCache.keys().next().value);

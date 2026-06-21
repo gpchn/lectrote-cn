@@ -19,6 +19,11 @@ function load_named_game(arg)
         throw new Error('Unrecognized engine: ' + arg.engine);
     }
 
+    /* Pause translation during game load to avoid translating all
+       restored autosave text at once */
+    _translationPaused = true;
+    if (_translationResumeTimer) clearTimeout(_translationResumeTimer);
+
     var path = arg.path;
     var default_name = path_mod.basename(path);
     var buf = fs.readFileSync(path);
@@ -79,6 +84,42 @@ function load_named_game(arg)
     }
     
     electron.ipcRenderer.send('game_metadata', obj);
+
+    /* Resume translation after game load completes.
+       Watch for input field appearance (game ready for user input)
+       or fall back to 3s timeout. */
+    var resumeDone = false;
+    function resumeTranslation() {
+        if (resumeDone) return;
+        resumeDone = true;
+        _translationPaused = false;
+        console.log('[apphooks] translation resumed');
+    }
+
+    // Watch for input field = game ready for new text
+    var resumeObserver = new MutationObserver(function(mutations) {
+        for (var i = 0; i < mutations.length; i++) {
+            var added = mutations[i].addedNodes;
+            for (var j = 0; j < added.length; j++) {
+                var node = added[j];
+                if (node.nodeType === 1 && (
+                    node.classList.contains('Input') ||
+                    node.tagName === 'INPUT' ||
+                    (node.querySelector && node.querySelector('input')))) {
+                    resumeTranslation();
+                    resumeObserver.disconnect();
+                    return;
+                }
+            }
+        }
+    });
+    var winport = document.getElementById('windowport');
+    if (winport) {
+        resumeObserver.observe(winport, { childList: true, subtree: true });
+    }
+
+    // Fallback: resume after 3s max
+    _translationResumeTimer = setTimeout(resumeTranslation, 3000);
 }
 
 function set_clear_autosave(val)
@@ -259,6 +300,8 @@ try {
 }
 
 var _translateMode = 'chinese'; // 'chinese' | 'bilingual' | 'off'
+var _translationPaused = false;
+var _translationResumeTimer = null;
 
 function set_auto_translate(enabled)
 {
@@ -295,7 +338,7 @@ function startTranslationObserver()
     }
 
     _translationObserver = new MutationObserver(function(mutations) {
-        if (!_translator.isTranslationEnabled() || _translateMode === 'off') return;
+        if (!_translator.isTranslationEnabled() || _translateMode === 'off' || _translationPaused) return;
 
         for (var i = 0; i < mutations.length; i++) {
             var nodes = mutations[i].addedNodes;
