@@ -24,14 +24,16 @@ try {
     fs = require('fs');
     path_mod = require('path');
     var electron = require('electron');
-    if (electron.app) {
-        cacheFilePath = path_mod.join(electron.app.getPath('userData'), 'translation-cache.json');
-    } else if (electron.remote && electron.remote.app) {
-        cacheFilePath = path_mod.join(electron.remote.app.getPath('userData'), 'translation-cache.json');
+    var app = electron.app || (electron.remote && electron.remote.app);
+    if (app) {
+        cacheFilePath = path_mod.join(app.getPath('userData'), 'translation-cache.json');
+    } else {
+        // Fallback: use current directory for non-Electron context
+        cacheFilePath = path_mod.join(process.cwd(), '.translation-cache.json');
     }
     loadCache();
 } catch(e) {
-    console.log('[translator] persistent cache unavailable, using memory only');
+    console.log('[translator] persistent cache unavailable:', e.message);
 }
 
 function loadCache() {
