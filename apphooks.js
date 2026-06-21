@@ -356,9 +356,6 @@ function translateTextNode(textNode)
         console.error('[apphooks] translation error:', err);
     });
 }
-        }
-    });
-}
 
 function translateTextContent(spanEl)
 {
