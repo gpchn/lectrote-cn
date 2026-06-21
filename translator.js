@@ -249,10 +249,15 @@ function translateLongText(text) {
 function setTranslationEnabled(enabled) { translationEnabled = enabled; }
 function isTranslationEnabled() { return translationEnabled; }
 
+function getCached(text) {
+    return memoryCache.get(text) || null;
+}
+
 module.exports = {
     translateText: translateText,
     translateLongText: translateLongText,
     setTranslationEnabled: setTranslationEnabled,
     isTranslationEnabled: isTranslationEnabled,
-    setGame: setGame
+    setGame: setGame,
+    getCached: getCached
 };

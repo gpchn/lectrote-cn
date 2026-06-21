@@ -372,19 +372,28 @@ function translateTextNode(textNode)
     if (parent && parent.getAttribute('data-translated')) return;
     if (parent && parent.classList && parent.classList.contains('Style_input')) return;
 
-    console.log('[apphooks] translating:', val.substring(0, 50));
-    _translator.translateLongText(val).then(function(translated) {
-        if (!translated || translated === val) {
-            console.log('[apphooks] translation unchanged');
-            return;
+    // During load pause: only apply cached translations, no API calls
+    var cacheOnly = _translationPaused;
+
+    if (cacheOnly) {
+        // Cache-only mode: check cache synchronously, skip if not cached
+        var cached = _translator.getCached(val);
+        if (!cached) return;
+        textNode.textContent = cached;
+        if (parent) {
+            parent.title = val;
+            parent.setAttribute('data-translated', '1');
         }
-        console.log('[apphooks] translated:', translated.substring(0, 50));
+        return;
+    }
+
+    _translator.translateLongText(val).then(function(translated) {
+        if (!translated || translated === val) return;
 
         if (_translateMode === 'bilingual') {
             var transEl = document.createElement('span');
             transEl.className = 'TranslationText';
             transEl.textContent = translated;
-
             textNode.textContent = val + '\n';
             parent.insertBefore(transEl, null);
             parent.setAttribute('data-translated', '1');
