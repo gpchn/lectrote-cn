@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Lectrote Preferences</title>
+<title>Lectrote 偏好设置</title>
 
 <link rel="stylesheet" href="./fonts.css" type="text/css">
 
@@ -192,14 +192,14 @@ require('./prefs.js');
 
 <body>
 <div id="tabheader">
-<div id="tabbutton-appear" class="TabButton">Appearance</div>
-<div id="tabbutton-terp" class="TabButton">Interpreters</div>
-<div id="tabbutton-tra" class="TabButton">Transcripts</div>
+<div id="tabbutton-appear" class="TabButton">外观</div>
+<div id="tabbutton-terp" class="TabButton">解释器</div>
+<div id="tabbutton-tra" class="TabButton">转录</div>
 </div>
 <div id="content">
 <div id="tabcontent-appear" class="TabContent">
 
-<h2>Story Font</h2>
+<h2>故事字体</h2>
 
 <div class="FormSection">
 
@@ -211,7 +211,7 @@ require('./prefs.js');
 
 </div>
 
-<h2>Zoom Level</h2>
+<h2>缩放级别</h2>
 
 <div class="FormSection">
 
@@ -221,7 +221,7 @@ require('./prefs.js');
 
 </div>
 
-<h2>Color Theme</h2>
+<h2>颜色主题</h2>
 
 <div class="FormSection">
 
@@ -231,7 +231,7 @@ require('./prefs.js');
 
 </div>
 
-<h2>Margins</h2>
+<h2>页边距</h2>
 
 <div class="FormSection">
 
@@ -256,7 +256,7 @@ down a gully.
 </div>
 <div id="tabcontent-terp" class="TabContent">
 
-<h2>Glulx Interpreter</h2>
+<h2>Glulx 解释器</h2>
 
 <div class="FormSection">
 
@@ -270,28 +270,28 @@ down a gully.
 
 <div id="tabcontent-tra" class="TabContent">
 
-<h2>Retain Transcripts</h2>
+<h2>保留转录</h2>
 
 <div class="FormSection">
 <div>
 <input type="radio" name="retaintra" id="retaintra-forever">
-<label for="retaintra-forever">Forever</label>
+<label for="retaintra-forever">永久</label>
 </div>
 <div>
 <input type="radio" name="retaintra" id="retaintra-count">
-<label for="retaintra-count">Last
+<label for="retaintra-count">最近
   <input class="InlineField" id="retain-count" min="1" type="number">
-  transcripts</label>
+  个转录</label>
 </div>
 <div>
 <input type="radio" name="retaintra" id="retaintra-time">
-<label for="retaintra-time">For
+<label for="retaintra-time">保留
   <input class="InlineField" id="retain-daycount" min="1" type="number">
-  days</label>
+  天</label>
 </div>
 </div>
 <div class="FormSection">
-<i>Deletions occur when you quit Lectrote.</i>
+<i>退出 Lectrote 时将删除转录。</i>
 </div>
 
 </div>
