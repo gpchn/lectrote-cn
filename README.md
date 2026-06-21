@@ -2,6 +2,20 @@
 
 基于 [Electron][] 的交互式小说（IF）解释器，支持中文本地化和游戏文本自动翻译。
 
+## 与原项目的关系
+
+本项目是 [Lectrote](https://github.com/erkyrath/lectrote)（v1.5.6）的 **fork 分支**，在保留原项目全部功能的基础上，新增以下特性：
+
+| 原项目功能 | lectrote-cn 新增 |
+|-----------|-----------------|
+| 英文 UI | UI 全面中文化 |
+| 仅显示英文游戏文本 | 自动英译中（纯中文/双语对照） |
+| 无翻译缓存 | 按游戏隔离的持久化翻译缓存 |
+| 原始 UI 样式 | 现代化卡片式 UI 重设计 |
+| 固定窗口大小 | 窗口可自由缩放 |
+
+原项目作者：Andrew Plotkin。中文本地化 & 自动翻译：gpchn。
+
 ## 特性
 
 - **多格式支持**：Glulx、Z-code、Hugo、TADS、Adrift 4、Ink
@@ -66,8 +80,8 @@ npm start                     # 启动应用
 
 ## 致谢
 
-- **Lectrote** by Andrew Plotkin — [GitHub](https://github.com/erkyrath/lectrote)
-- **中文本地化 & 自动翻译** by gpchn
+- **原项目 [Lectrote](https://github.com/erkyrath/lectrote)** by Andrew Plotkin — MIT License
+- **中文本地化 & 自动翻译** by gpchn — 2026
 
 ## 许可证
 
