@@ -186,18 +186,18 @@ function rebuild_list()
 
         var subel = $('<div>', { 'class':'Data' });
         var modstr = format_timestamp(obj.modtime);
-        subel.append($('<span>', { 'class':'Label' }).text('updated: '));
+        subel.append($('<span>', { 'class':'Label' }).text('更新于：'));
         subel.append($('<span>', { 'class':'' }).text(modstr));
         if (obj.starttime) {
             var startstr = format_timestamp(obj.starttime);
             subel.append($('<span>', { 'class':'' }).text(' \xA0 '));
-            subel.append($('<span>', { 'class':'Label' }).text('created: '));
+            subel.append($('<span>', { 'class':'Label' }).text('创建于：'));
             subel.append($('<span>', { 'class':'' }).text(startstr));
         }
         el.append(subel);
 
         var butel = $('<button>');
-        butel.text('Open');
+        butel.text('打开');
         butel.on('click', { filename:filename }, evhan_open_transcript);
         el.append(butel);
         

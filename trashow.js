@@ -23,7 +23,7 @@ function load_transcript(arg)
     tra_filename = arg.filename;
     tra_path = arg.path;
 
-    document.title = arg.title + ' - Transcript';
+    document.title = arg.title + ' - 转录';
 
     async function readall() {
         var stat = await fsp.stat(tra_path);
@@ -42,7 +42,7 @@ function load_transcript(arg)
             setInterval(check_modtime, 1000);
         })
         .catch((ex) => {
-            glkote_error('Error reading transcript: ' + ex);
+            glkote_error('读取转录出错：' + ex);
         });
 }
 
@@ -145,7 +145,7 @@ function add_stanza_linedata(text, intimestamp, outtimestamp)
             firsttime = false;
             var date = new Date(intimestamp);
             var intimestr = date.toTimeString().slice(0, 8) + ', ' + date.toDateString().slice(4);
-            var durstr = 'executed in ' + (outtimestamp - intimestamp) + ' ms';
+            var durstr = '执行于 ' + (outtimestamp - intimestamp) + ' 毫秒';
             divel.find('.TimeAnchor').remove(); // only one per paragraph please
             const timeel = $('<div>', { 'class':'TimeAnchor' });
             timeel.append($('<div>', { 'class':'Dot' }).text('\u25C6'));
@@ -164,9 +164,9 @@ function add_stanza_linedata(text, intimestamp, outtimestamp)
                     if (rdesc.special == 'image') {
                         var val;
                         if (rdesc.alttext)
-                            val = '[image: ' + rdesc.alttext + ']';
+                            val = '[图片：' + rdesc.alttext + ']';
                         else
-                            val = '[image ' + rdesc.image + ']';
+                            val = '[图片 ' + rdesc.image + ']';
                         const specel = $('<span>', { 'class': 'Special_Image' } );
                         specel.text(val);
                         divel.append(specel);
@@ -247,7 +247,7 @@ function check_modtime() {
             checking_modtime = false;
         })
         .catch((ex) => {
-            glkote_error('Error reading transcript: ' + ex);
+            glkote_error('读取转录出错：' + ex);
             checking_modtime = false;
         });
 }

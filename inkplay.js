@@ -31,7 +31,7 @@ var all_options = {
     spacing: 0,            // default spacing between windows
     set_page_title: true,  // set the window title to the game name
     default_page_title: 'Game', // fallback game name to use for title
-    exit_warning: 'The game session has ended.',
+    exit_warning: '游戏会话已结束。',
 };
 
 /* Launch the game. The buf argument must be a Node Buffer.
@@ -93,7 +93,7 @@ function load_run(optobj, buf)
         }
     }
     catch (ex) {
-        GlkOte.error("Unable to load story: " + show_exception(ex));
+        GlkOte.error("无法加载故事：" + show_exception(ex));
         return;
     }
 
@@ -167,7 +167,7 @@ function game_choose(val)
         story.ChooseChoiceIndex(val);
     }
     catch (ex) {
-        GlkOte.error("Unable to choose: " + show_exception(ex));
+        GlkOte.error("无法选择：" + show_exception(ex));
         return;
     }
 }
@@ -181,7 +181,7 @@ function game_cycle()
         }
     }
     catch (ex) {
-        GlkOte.error("Unable to continue: " + show_exception(ex));
+        GlkOte.error("无法继续：" + show_exception(ex));
         return;
     }
 

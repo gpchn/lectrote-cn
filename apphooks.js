@@ -125,7 +125,7 @@ function display_cover_art(dat)
     imgel.css({ width:'90vmin', height:heightval+'vmin' });
     panel.append(imgel);
     var inpel = $('<input>');
-    inpel.val(' Hit any key ');
+    inpel.val(' 按任意键 ');
     panel.append(inpel);
 
     var removefunc = function() {
