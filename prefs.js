@@ -209,6 +209,8 @@ var fontlist = [
     { key:'baskerville', label:'Libre Baskerville' },
     { key:'helvetica', label:'Helvetica' },
     { key:'sourcesanspro', label:'Source Sans Pro' },
+    { key:'noto-serif', label:'思源宋体 (Noto Serif SC)' },
+    { key:'noto-sans', label:'思源黑体 (Noto Sans SC)' },
     { key:'courier', label:'Courier' },
     { key:'custom', label:'其他字体...' }
 ];

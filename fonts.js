@@ -27,22 +27,28 @@ function get_fontline(fontkey, customfont)
         fontline = ls.join(', ');
         break;
     case 'georgia':
-        fontline = 'Georgia, Cambria, serif';
+        fontline = 'Georgia, "Noto Serif SC", "Source Han Serif SC", serif';
         break;
     case 'helvetica':
-        fontline = '"Helvetica Neue", Helvetica, Arial, sans-serif';
+        fontline = '"Helvetica Neue", Helvetica, Arial, "Noto Sans SC", "Source Han Sans SC", sans-serif';
         break;
     case 'gentium':
-        fontline = '"Gentium Book Basic", Georgia, Cambria, serif';
+        fontline = '"Gentium Book Basic", Georgia, "Noto Serif SC", "Source Han Serif SC", serif';
         break;
     case 'baskerville':
-        fontline = '"Libre Baskerville", Palatino, Georgia, serif';
+        fontline = '"Libre Baskerville", Palatino, Georgia, "Noto Serif SC", "Source Han Serif SC", serif';
         break;
     case 'sourcesanspro':
-        fontline = '"Source Sans Pro", Helvetica, Arial, sans-serif';
+        fontline = '"Source Sans Pro", Helvetica, Arial, "Noto Sans SC", "Source Han Sans SC", sans-serif';
         break;
     case 'courier':
         fontline = 'Courier, monospace';
+        break;
+    case 'noto-serif':
+        fontline = '"Noto Serif SC", "Source Han Serif SC", "SimSun", serif';
+        break;
+    case 'noto-sans':
+        fontline = '"Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif';
         break;
     case 'lora':
     default:
