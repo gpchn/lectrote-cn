@@ -1,396 +1,258 @@
 /* GlkOte stylesheet for Lectrote
- * Designed by Andrew Plotkin <erkyrath@eblong.com>
- * <http://eblong.com/zarf/glk/glkote.html>
- * 
- * This CSS stylesheet is in the public domain. Do whatever you want
- * with it.
+ * Modern redesign for lectrote-cn
  */
 
+/* --- Scrollbar --- */
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: none;
-  border: none;
+  background: transparent;
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #F0F0E8;
-  -webkit-border-radius: 10px;
-  border-radius: 10px;
-  -webkit-box-shadow: inset 0 0 3px rgba(0,0,0,0.1);
+  background: rgba(0,0,0,0.15);
+  border-radius: 4px;
 }
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,0,0,0.25);
+}
+.SepiaTheme ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.12); }
+.SlateTheme ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); }
+.DarkTheme ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); }
+.DarkTheme ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.25); }
 
-.SepiaTheme ::-webkit-scrollbar-thumb {
-  background: #E4E4D8;
-  -webkit-box-shadow: inset 0 0 3px rgba(0,0,0,0.1);
-}
-.SlateTheme ::-webkit-scrollbar-thumb {
-  background: #585868;
-  -webkit-box-shadow: inset 0 0 4px rgba(255,255,255,0.2);
-}
-.DarkTheme ::-webkit-scrollbar-thumb {
-  background: #303010;
-  -webkit-box-shadow: inset 0 0 4px rgba(255,255,255,0.2);
-}
+/* --- Theme backgrounds --- */
+body { margin: 0; }
+body.SepiaTheme { background: #FAF6F0; }
+body.SlateTheme { background: #2E2E30; }
+body.DarkTheme { background: #1A1A1A; }
 
-::-webkit-scrollbar-track:hover {
-  background: #F8F8F0;
-}
+#content { background: inherit; }
 
-.SepiaTheme ::-webkit-scrollbar-track:hover {
-  background: #E8E8E0;
-}
-.SlateTheme ::-webkit-scrollbar-track:hover {
-  background: #525262;
-}
-.DarkTheme ::-webkit-scrollbar-track:hover {
-  background: #202010;
-}
+.SepiaTheme #content { background: #FAF6F0; }
+.SlateTheme #content { background: #2E2E30; }
+.DarkTheme #content { background: #1A1A1A; }
 
-body.SepiaTheme {
-  background: #F4EDE1;
-}
-body.SlateTheme {
-  background: #4D4D4F;
-}
-body.DarkTheme {
-  background: black;
-}
-
-.SepiaTheme #content {
-  background: #F4EDE1;
-}
-.SlateTheme #content {
-  background: #4D4D4F;
-}
-.DarkTheme #content {
-  background: black;
-}
-
-#windowport {
-  width: 100%;
-  height: 100%;
-}
-
+/* --- Error pane --- */
 #errorpane {
   position: absolute;
-  top: 0px;
+  top: 0;
   width: 100%;
-  background: #FFA0A0;
-  border-bottom: 3px solid #FF4040;
+  background: #FF6B6B;
+  color: white;
+  border-bottom: none;
+  z-index: 10;
 }
-
 #errorpane.WarningPane {
-  background: #B0B0FF;
-  border-bottom: 3px solid #6060FF;
+  background: #748FFC;
 }
-
 #errorpane:hover {
-  background: rgba(255, 160, 160, 0.5);
-  border-bottom: 3px solid rgba(255, 64, 64, 0.3);
+  background: rgba(255,107,107,0.85);
 }
-
 #errorpane.WarningPane:hover {
-  background: rgba(176, 176, 255, 0.5);
-  border-bottom: 3px solid rgba(96, 96, 255, 0.3);
+  background: rgba(116,143,252,0.85);
 }
-
 #errorcontent {
-  font-size: 1.1em;
-  padding: 1em;
+  font-size: 13px;
+  padding: 10px 16px;
   text-align: center;
 }
 
+/* --- Loading pane --- */
 #loadingpane {
   position: absolute;
   width: 100%;
   text-align: center;
-  top: 20%;
+  top: 25%;
+  color: #86868B;
+  font-size: 13px;
 }
 
+/* --- Window frame --- */
 .WindowFrame {
-  /* This class provides the default background color of windows. You
-     can change that, but don't touch the position or margin. */
   position: absolute;
-  margin: 0px;
+  margin: 0;
   background: white;
 }
+.SepiaTheme .WindowFrame { background: #FAF6F0; color: #3C3628; }
+.SlateTheme .WindowFrame { background: #2E2E30; color: #E0E0E0; }
+.DarkTheme .WindowFrame { background: #1A1A1A; color: #F0EDE8; }
 
-.SepiaTheme .WindowFrame {
-  background: #F4EDE1;
-  color: black;
-}
-.SlateTheme .WindowFrame {
-  background: #4D4D4F;
-  color: white;
-}
-.DarkTheme .WindowFrame {
-  background: black;
-  color: #FFF4EE;
-}
-
+/* --- Buffer window (main text area) --- */
 .BufferWindow {
-  overflow: scroll;   /* vertical scrollbar is mandatory */
-  overflow-x: hidden; /* but horizontal scrollbar is forbidden */
+  overflow: scroll;
+  overflow-x: hidden;
   font-family: "Lora", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
   font-size: 15px;
-  line-height: 1.4;
-  padding: 10px 20px;
+  line-height: 1.6;
+  padding: 16px 24px;
+  color: #1D1D1F;
 }
+.SepiaTheme .BufferWindow { color: #3C3628; }
+.SlateTheme .BufferWindow { color: #E0E0E0; }
+.DarkTheme .BufferWindow { color: #F0EDE8; }
 
 .BufferLine {
-  white-space: pre-wrap; /* required for spaces to work right */
+  white-space: pre-wrap;
+  word-wrap: break-word;
 }
-
-.GridWindow {
-  background: #EEEBDD;
-  color: #864;
-  overflow: hidden;
-  font-family: "Source Code Pro", Monaco, Courier, monospace; /* necessary! */
-  font-size: 14px;
-  padding: 6px 20px;
-}
-
-.SepiaTheme .GridWindow {
-  background: #FFFFF4;
-  color: #864;
-}
-.SlateTheme .GridWindow {
-  background: #333333;
-  color: #DDDDEE;
-}
-.DarkTheme .GridWindow {
-  background: #432;
-  color: #DDDACC;
-}
-
-.GridLine {
-  white-space: pre; /* required for spaces to work right */
-}
-
-.InvisibleCursor {
-  /* This is a relic. It used to provide the padding below the last line
-     of text, but now it has no effect. It will go away at some point. */
-  position: relative;
-}
-
 .BufferLine:last-child {
-  /* This provides the margin below the last line of text (and the input
-     prompt). Without this, they'd be flush against the bottom of the
-     window, which would be ugly. Do not modify this CSS class. */
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
-.HasNoInputField .BufferLine:last-child .BlankLineSpan {
-  /* If the last line in a buffer window is blank, and there is no
-     char/line input occurring, we suppress the blank line in the DOM.
-     (The div still exists, but it has no visible contents, so it
-     collapses.) This aids fixed-height buffer wins which contained
-     exactly the right number of lines. */
-  display: none;
+/* --- Grid window (status bar) --- */
+.GridWindow {
+  background: #F5F5F0;
+  color: #6B705C;
+  overflow: hidden;
+  font-family: "Source Code Pro", "SF Mono", "Menlo", monospace;
+  font-size: 13px;
+  padding: 6px 24px;
+  border-bottom: 1px solid rgba(0,0,0,0.06);
 }
+.SepiaTheme .GridWindow { background: #F0EBE3; color: #6B705C; }
+.SlateTheme .GridWindow { background: #3A3A3C; color: #AEAEB2; }
+.DarkTheme .GridWindow { background: #2C2C2E; color: #AEAEB2; border-bottom-color: rgba(255,255,255,0.06); }
 
-.MorePrompt {
-  /* This describes the "More" prompt that flashes in the bottom right corner
-     of a window when it needs paging. */
-  font-weight: bold;
-  position: absolute;
-  background: #603010;
-  color: #FFFFCC;
-  opacity: 0.5;
-  padding: 2px 6px;
-  -webkit-border-radius: 4px;
-  -moz-border-radius: 4px;
-}
+.GridLine { white-space: pre; }
 
-.SepiaTheme .MorePrompt {
-  background: #603010;
-  color: #FFFFCC;
-}
-.SlateTheme .MorePrompt {
-  background: #FDA;
-  color: #420;
-}
-.DarkTheme .MorePrompt {
-  background: #FDA;
-  color: #420;
-}
-
-.PreviousMark {
-  /* This describes the small horizontal mark that appears in a window
-     when it needs paging. */
-  position: absolute;
-  background: #B09888;
-  height: 2px;
-  width: 12px;
-  top: 0px;
-  right: 0px;
-}
-
+/* --- Input --- */
 .Input {
-  /* This class mimicks the Style_input class. It also eliminates the 
-     usual decoration of an <input> field, as much as possible. */
   border: none;
-  margin: 0px;
-  padding: 0px;
-  outline-width: 0px;
-  outline-style: none;
+  margin: 0;
+  padding: 0;
+  outline: none;
   background: none;
-  font-weight: bold;
-  color: #060;
+  font-weight: 600;
+  color: #0A7D2E;
 }
-
-.SepiaTheme .Input {
-  color: #040;
-}
-.SlateTheme .Input {
-  color: #DFD;
-}
-.DarkTheme .Input {
-  color: #CFC;
-}
+.SepiaTheme .Input { color: #0A7D2E; }
+.SlateTheme .Input { color: #30D158; }
+.DarkTheme .Input { color: #30D158; }
 
 .BufferWindow .Input {
-  font-family: "Lora", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  font-family: "Lora", "Noto Serif SC", Georgia, serif;
   font-size: 15px;
 }
-
 .GridWindow .Input {
-  font-family: "Source Code Pro", Monaco, Courier, monospace; /* necessary! */
-  font-size: 14px;
+  font-family: "Source Code Pro", "SF Mono", monospace;
+  font-size: 13px;
 }
 
-/* The following are used for image alignment (in buffer windows). */
-
-.ImageMarginLeft {
-  float: left;
-  margin-right: 0.5em;
-}
-
-.ImageMarginRight {
-  float: right;
-  margin-left: 0.5em;
-}
-
-.ImageInlineDown {
-  vertical-align: text-top;
-}
-
-.ImageInlineUp {
-  vertical-align: text-bottom;
-}
-
-.ImageInlineCenter {
-  vertical-align: middle;
-}
-
-.FlowBreak {
-  clear: both;
-}
-
-.GraphicsWindow canvas {
-  display: block;
-  background-color: white;
-}
-
-a {
-  color: #00E;
-}
-
-.SepiaTheme a {
-  color: #00E;
-}
-.SlateTheme a {
-  color: #BBF;
-}
-.DarkTheme a {
-  color: #AAF;
-}
-
-/* The following are the standard Glk styles. */
-
-.Style_normal {
-}
+/* --- Style classes --- */
+.Style_normal {}
 
 .Style_emphasized {
   font-style: italic;
 }
 
 .Style_preformatted {
-  font-family: "Source Code Pro", Monaco, Courier, monospace;
+  font-family: "Source Code Pro", "SF Mono", monospace;
 }
-
-.BufferWindow .Style_preformatted {
-  font-size: 0.9em;
-}
+.BufferWindow .Style_preformatted { font-size: 0.9em; }
 
 .Style_header {
-  font-weight: bold;
-}
-
-.BufferWindow .Style_header {
+  font-weight: 700;
   font-size: 17px;
+  letter-spacing: -0.2px;
 }
 
 .Style_subheader {
-  font-weight: bold;
+  font-weight: 600;
 }
 
 .Style_alert {
-  font-weight: bold;
+  font-weight: 600;
+  color: #E5383B;
 }
+.SlateTheme .Style_alert { color: #FF6B6B; }
+.DarkTheme .Style_alert { color: #FF6B6B; }
 
 .Style_note {
   font-style: italic;
+  color: #6B705C;
 }
+.SlateTheme .Style_note { color: #AEAEB2; }
+.DarkTheme .Style_note { color: #8E8E93; }
 
 .Style_blockquote {
-  background: #FFF0C0;
+  background: rgba(0,102,204,0.06);
+  padding: 8px 16px;
+  border-left: 3px solid #0066CC;
+  border-radius: 0 4px 4px 0;
+  margin: 8px 0;
 }
-
-.SepiaTheme .Style_blockquote {
-  background: #E4DDC0;
-}
-.SlateTheme .Style_blockquote {
-  background: #667;
-}
-.DarkTheme .Style_blockquote {
-  background: #404010;
-}
+.SepiaTheme .Style_blockquote { background: rgba(139,90,43,0.08); border-color: #8B5A2B; }
+.SlateTheme .Style_blockquote { background: rgba(255,255,255,0.05); border-color: #748FFC; }
+.DarkTheme .Style_blockquote { background: rgba(255,255,255,0.05); border-color: #748FFC; }
 
 .Style_input {
-  font-weight: bold;
-  color: #060;
+  font-weight: 600;
+  color: #0A7D2E;
 }
+.SepiaTheme .Style_input { color: #0A7D2E; }
+.SlateTheme .Style_input { color: #30D158; }
+.DarkTheme .Style_input { color: #30D158; }
 
-.SepiaTheme .Style_input {
-  color: #040;
-}
-.SlateTheme .Style_input {
-  color: #DFD;
-}
-.DarkTheme .Style_input {
-  color: #CFC;
-}
+.Style_user1 {}
+.Style_user2 {}
 
-.Style_user1 {
+/* --- More prompt --- */
+.MorePrompt {
+  font-weight: 600;
+  font-size: 11px;
+  position: absolute;
+  background: rgba(0,0,0,0.7);
+  color: white;
+  opacity: 0.6;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
 }
+.SlateTheme .MorePrompt { background: rgba(255,255,255,0.8); color: #1D1D1F; }
+.DarkTheme .MorePrompt { background: rgba(255,255,255,0.8); color: #1D1D1F; }
 
-.Style_user2 {
+.PreviousMark {
+  position: absolute;
+  background: #D1D1D6;
+  height: 2px;
+  width: 12px;
+  top: 0;
+  right: 0;
 }
+.SlateTheme .PreviousMark { background: #636366; }
+.DarkTheme .PreviousMark { background: #48484A; }
 
-/* Translation styles (lectrote-cn) */
+/* --- Links --- */
+a { color: #0066CC; }
+.SepiaTheme a { color: #8B5A2B; }
+.SlateTheme a { color: #748FFC; }
+.DarkTheme a { color: #748FFC; }
+
+/* --- Images --- */
+.ImageMarginLeft { float: left; margin-right: 0.5em; }
+.ImageMarginRight { float: right; margin-left: 0.5em; }
+.ImageInlineDown { vertical-align: text-top; }
+.ImageInlineUp { vertical-align: text-bottom; }
+.ImageInlineCenter { vertical-align: middle; }
+.FlowBreak { clear: both; }
+.GraphicsWindow canvas { display: block; background-color: white; }
+
+/* --- Hidden (for blank line suppression) --- */
+.HasNoInputField .BufferLine:last-child .BlankLineSpan { display: none; }
+
+.InvisibleCursor { position: relative; }
+
+/* --- Translation styles --- */
 .TranslationText {
   display: block;
   color: #1a7f37;
   font-style: italic;
   margin-top: 2px;
-  line-height: 1.3;
+  line-height: 1.4;
+  opacity: 0.85;
 }
-.DarkTheme .TranslationText {
-  color: #7ee787;
-}
+.SlateTheme .TranslationText { color: #30D158; }
+.DarkTheme .TranslationText { color: #30D158; }
 
 /* End of GlkOte default stylesheet. */
