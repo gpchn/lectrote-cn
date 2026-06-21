@@ -60,21 +60,24 @@ body.DarkMode {
 
 .CurrentTabAppear #tabbutton-appear,
 .CurrentTabTerp #tabbutton-terp,
-.CurrentTabTra #tabbutton-tra {
+.CurrentTabTra #tabbutton-tra,
+.CurrentTabTrans #tabbutton-trans {
   background: white;
   color: #1D1D1F;
   box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
 .DarkMode.CurrentTabAppear #tabbutton-appear,
 .DarkMode.CurrentTabTerp #tabbutton-terp,
-.DarkMode.CurrentTabTra #tabbutton-tra {
+.DarkMode.CurrentTabTra #tabbutton-tra,
+.DarkMode.CurrentTabTrans #tabbutton-trans {
   background: #48484A;
   color: #F5F5F7;
 }
 
 .CurrentTabAppear #tabcontent-appear,
 .CurrentTabTerp #tabcontent-terp,
-.CurrentTabTra #tabcontent-tra {
+.CurrentTabTra #tabcontent-tra,
+.CurrentTabTrans #tabcontent-trans {
   display: block;
 }
 
@@ -300,6 +303,7 @@ require('./prefs.js');
 <div id="tabbutton-appear" class="TabButton">外观</div>
 <div id="tabbutton-terp" class="TabButton">解释器</div>
 <div id="tabbutton-tra" class="TabButton">转录</div>
+<div id="tabbutton-trans" class="TabButton">翻译</div>
 </div>
 <div id="content">
 <div id="tabcontent-appear" class="TabContent">
@@ -392,8 +396,10 @@ require('./prefs.js');
 
 </div>
 
+<div id="tabcontent-trans" class="TabContent">
+
 <div class="card">
-<h2>自动翻译</h2>
+<h2>游戏文本翻译</h2>
 <div class="FormSection">
 <label class="checkbox-label">
 <input type="checkbox" id="auto-translate" checked>
@@ -401,6 +407,14 @@ require('./prefs.js');
 </label>
 <p class="hint">启用后，英文游戏文本将自动翻译为中文显示。鼠标悬停可查看原文。</p>
 </div>
+</div>
+
+<div class="card">
+<h2>关于翻译</h2>
+<p class="hint" style="margin: 0;">
+使用 Bing 翻译服务，免费且无需 API Key。
+支持 Glulx、Z-code、Hugo、TADS、Adrift 4 和 Ink 格式的游戏。
+</p>
 </div>
 
 </div>

@@ -6,7 +6,7 @@ const formats = require('./formats.js');
 
 /* Code for the Preferences window. */
 
-const tablist = [ 'appear', 'terp', 'tra' ];
+const tablist = [ 'appear', 'terp', 'tra', 'trans' ];
 
 var darklight_flag = false;
 
