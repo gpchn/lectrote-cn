@@ -34,6 +34,7 @@
   },
   "homepage": "https://github.com/erkyrath/lectrote",
   "dependencies": {
+    "bing-translate-api": "^4.2.0",
     "electron": "^36.9.0"
   },
   "devDependencies": {
