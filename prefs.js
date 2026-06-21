@@ -136,16 +136,25 @@ function set_tab(val)
         $('body').addClass('CurrentTabAppear');
         $('body').removeClass('CurrentTabTerp');
         $('body').removeClass('CurrentTabTra');
+        $('body').removeClass('CurrentTabTrans');
         break;
     case 'terp':
         $('body').removeClass('CurrentTabAppear');
         $('body').addClass('CurrentTabTerp');
         $('body').removeClass('CurrentTabTra');
+        $('body').removeClass('CurrentTabTrans');
         break;
-    default:
+    case 'tra':
         $('body').removeClass('CurrentTabAppear');
         $('body').removeClass('CurrentTabTerp');
         $('body').addClass('CurrentTabTra');
+        $('body').removeClass('CurrentTabTrans');
+        break;
+    case 'trans':
+        $('body').removeClass('CurrentTabAppear');
+        $('body').removeClass('CurrentTabTerp');
+        $('body').removeClass('CurrentTabTra');
+        $('body').addClass('CurrentTabTrans');
         break;
     }
 }
