@@ -263,6 +263,73 @@ function set_auto_translate(enabled)
         _translator.setTranslationEnabled(enabled);
     }
 }
+
+/* DOM-level translation via MutationObserver.
+   This works with all engines (minified or unminified glkote). */
+var _translationObserver = null;
+
+function startTranslationObserver()
+{
+    if (!_translator || _translationObserver) return;
+
+    var winport = document.getElementById('windowport');
+    if (!winport) return;
+
+    _translationObserver = new MutationObserver(function(mutations) {
+        if (!_translator.isTranslationEnabled()) return;
+
+        for (var i = 0; i < mutations.length; i++) {
+            var nodes = mutations[i].addedNodes;
+            for (var j = 0; j < nodes.length; j++) {
+                var node = nodes[j];
+                if (node.nodeType === 3) {
+                    // Text node — translate it
+                    translateTextNode(node);
+                } else if (node.nodeType === 1 && node.classList &&
+                           (node.classList.contains('Style_normal') ||
+                            node.classList.contains('Style_emphasized') ||
+                            node.classList.contains('Style_header') ||
+                            node.classList.contains('Style_subheader') ||
+                            node.classList.contains('Style_alert') ||
+                            node.classList.contains('Style_note') ||
+                            node.classList.contains('Style_input') ||
+                            node.classList.contains('Style_preformatted'))) {
+                    // Styled text span — translate its text content
+                    translateTextContent(node);
+                }
+            }
+        }
+    });
+
+    _translationObserver.observe(winport, { childList: true, subtree: true });
+    console.log('[apphooks] translation observer started');
+}
+
+function translateTextNode(textNode)
+{
+    var val = textNode.textContent;
+    if (!val || !val.trim() || val.trim().length < 2) return;
+    // Skip already-translated nodes
+    if (textNode.parentElement && textNode.parentElement.getAttribute('data-translated')) return;
+
+    _translator.translateLongText(val).then(function(translated) {
+        if (translated && translated !== val) {
+            textNode.textContent = translated;
+            if (textNode.parentElement) {
+                textNode.parentElement.title = val;
+                textNode.parentElement.setAttribute('data-translated', '1');
+            }
+        }
+    });
+}
+
+function translateTextContent(spanEl)
+{
+    // Only translate leaf spans with direct text
+    if (spanEl.childNodes.length === 1 && spanEl.childNodes[0].nodeType === 3) {
+        translateTextNode(spanEl.childNodes[0]);
+    }
+}
     
 const namespace = {
     load_named_game : load_named_game,
@@ -294,6 +361,7 @@ for (var name in namespace) {
 
 $(document).ready(function() {
     searchbar.construct_searchbar();
+    startTranslationObserver();
 });
 
 return namespace;
