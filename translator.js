@@ -3,17 +3,20 @@
 var translate_api = null;
 var fs = null;
 var path_mod = null;
-var cache = new Map();
-var MAX_CACHE_SIZE = 2000;
 var translationEnabled = true;
 var queue = [];
 var processing = false;
 var MAX_CONCURRENT = 2;
 var activeCount = 0;
-var cacheFilePath = null;
-var cacheDirty = false;
 var cacheSaveTimer = null;
 
+// Per-game cache
+var currentGameId = null;
+var memoryCache = new Map();
+var cacheDir = null;
+var MAX_CACHE_PER_GAME = 2000;
+
+// --- Init ---
 try {
     translate_api = require('bing-translate-api');
 } catch(e) {
@@ -26,54 +29,101 @@ try {
     var electron = require('electron');
     var app = electron.app || (electron.remote && electron.remote.app);
     if (app) {
-        cacheFilePath = path_mod.join(app.getPath('userData'), 'translation-cache.json');
+        cacheDir = path_mod.join(app.getPath('userData'), 'translation-cache');
     } else {
-        // Fallback: use current directory for non-Electron context
-        cacheFilePath = path_mod.join(process.cwd(), '.translation-cache.json');
+        cacheDir = path_mod.join(process.cwd(), '.translation-cache');
     }
-    loadCache();
+    if (!fs.existsSync(cacheDir)) {
+        fs.mkdirSync(cacheDir, { recursive: true });
+    }
 } catch(e) {
     console.log('[translator] persistent cache unavailable:', e.message);
 }
 
-function loadCache() {
-    if (!cacheFilePath || !fs) return;
+// --- Game ID ---
+function hashString(str) {
+    var hash = 0;
+    for (var i = 0; i < str.length; i++) {
+        var ch = str.charCodeAt(i);
+        hash = ((hash << 5) - hash) + ch;
+        hash = hash & hash;
+    }
+    return Math.abs(hash).toString(36);
+}
+
+function getCachePath(gameId) {
+    if (!cacheDir) return null;
+    return path_mod.join(cacheDir, gameId + '.json');
+}
+
+// --- Cache load/save ---
+function loadGameCache(gameId) {
+    memoryCache.clear();
+    var cachePath = getCachePath(gameId);
+    if (!cachePath || !fs) return;
     try {
-        if (fs.existsSync(cacheFilePath)) {
-            var data = JSON.parse(fs.readFileSync(cacheFilePath, 'utf8'));
+        if (fs.existsSync(cachePath)) {
+            var data = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
             var entries = Object.entries(data);
-            // Load most recent entries up to max
-            var start = Math.max(0, entries.length - MAX_CACHE_SIZE);
+            var start = Math.max(0, entries.length - MAX_CACHE_PER_GAME);
             for (var i = start; i < entries.length; i++) {
-                cache.set(entries[i][0], entries[i][1]);
+                memoryCache.set(entries[i][0], entries[i][1]);
             }
-            console.log('[translator] loaded ' + cache.size + ' cached translations');
+            console.log('[translator] loaded ' + memoryCache.size + ' translations for game ' + gameId);
         }
     } catch(e) {
         console.log('[translator] failed to load cache:', e.message);
     }
 }
 
-function saveCache() {
-    if (!cacheFilePath || !fs) return;
+function saveGameCache() {
+    if (!currentGameId || !fs) return;
+    var cachePath = getCachePath(currentGameId);
+    if (!cachePath) return;
     if (cacheSaveTimer) return;
     cacheSaveTimer = setTimeout(function() {
         cacheSaveTimer = null;
         try {
+            if (!cacheDir || !fs.existsSync(cacheDir)) {
+                fs.mkdirSync(cacheDir, { recursive: true });
+            }
             var obj = {};
-            cache.forEach(function(val, key) { obj[key] = val; });
-            fs.writeFileSync(cacheFilePath, JSON.stringify(obj), 'utf8');
-            console.log('[translator] saved ' + cache.size + ' translations to cache');
+            memoryCache.forEach(function(val, key) { obj[key] = val; });
+            fs.writeFileSync(cachePath, JSON.stringify(obj), 'utf8');
         } catch(e) {
             console.log('[translator] failed to save cache:', e.message);
         }
-    }, 2000);
+    }, 1500);
 }
 
+// --- Game switching ---
+function setGame(gamePath, gameSignature) {
+    // Save old cache first
+    if (currentGameId && memoryCache.size > 0) {
+        saveGameCache();
+    }
+
+    // Determine new game ID (prefer signature, fallback to path hash)
+    var newId;
+    if (gameSignature) {
+        newId = 'sig_' + hashString(gameSignature);
+    } else if (gamePath) {
+        newId = 'path_' + hashString(gamePath);
+    } else {
+        newId = 'default';
+    }
+
+    if (newId !== currentGameId) {
+        currentGameId = newId;
+        loadGameCache(newId);
+    }
+}
+
+// --- Translation ---
 function translateText(text) {
     if (!text || !text.trim()) return Promise.resolve(text);
     if (!translationEnabled || !translate_api) return Promise.resolve(text);
-    if (cache.has(text)) return Promise.resolve(cache.get(text));
+    if (memoryCache.has(text)) return Promise.resolve(memoryCache.get(text));
     if (text.trim().length < 2) return Promise.resolve(text);
 
     return new Promise(function(resolve) {
@@ -92,16 +142,12 @@ function processQueue() {
     translate_api.translate(item.text, 'en', 'zh-Hans')
         .then(function(res) {
             var translated = res.translation || item.text;
-            cache.set(item.text, translated);
-            cacheDirty = true;
-            if (cache.size > MAX_CACHE_SIZE) {
-                var firstKey = cache.keys().next().value;
-                cache.delete(firstKey);
+            memoryCache.set(item.text, translated);
+            if (memoryCache.size > MAX_CACHE_PER_GAME) {
+                var firstKey = memoryCache.keys().next().value;
+                memoryCache.delete(firstKey);
             }
-            if (cacheDirty) {
-                saveCache();
-                cacheDirty = false;
-            }
+            saveGameCache();
             item.resolve(translated);
         })
         .catch(function(err) {
@@ -117,6 +163,9 @@ function processQueue() {
 
 function translateLongText(text) {
     if (!text || !translationEnabled || !translate_api) return Promise.resolve(text);
+
+    // Fast path: check cache first
+    if (memoryCache.has(text)) return Promise.resolve(memoryCache.get(text));
 
     var MAX_LENGTH = 900;
     if (text.length <= MAX_LENGTH) {
@@ -152,6 +201,7 @@ function translateLongText(text) {
     return processNext(0);
 }
 
+// --- Controls ---
 function setTranslationEnabled(enabled) {
     translationEnabled = enabled;
 }
@@ -164,5 +214,6 @@ module.exports = {
     translateText: translateText,
     translateLongText: translateLongText,
     setTranslationEnabled: setTranslationEnabled,
-    isTranslationEnabled: isTranslationEnabled
+    isTranslationEnabled: isTranslationEnabled,
+    setGame: setGame
 };

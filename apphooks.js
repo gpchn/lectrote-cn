@@ -72,6 +72,11 @@ function load_named_game(arg)
     /* Also pass the info to the transcript module. */
     tragen.set_transcriptdir(arg.transcriptdir);
     tragen.set_metadata(obj);
+
+    /* Set game context for translation cache */
+    if (_translator) {
+        _translator.setGame(arg.path, obj.signature);
+    }
     
     electron.ipcRenderer.send('game_metadata', obj);
 }
@@ -249,7 +254,7 @@ var _translator = null;
 try {
     _translator = require('./translator.js');
 } catch(e) {
-    /* translator not available */
+    console.log('[apphooks] translator not available');
 }
 
 function set_auto_translate(enabled)
