@@ -253,8 +253,9 @@ function sequence(argls)
 var _translator = null;
 try {
     _translator = require('./translator.js');
+    console.log('[apphooks] translator loaded:', !!_translator);
 } catch(e) {
-    console.log('[apphooks] translator not available');
+    console.error('[apphooks] translator load failed:', e.message);
 }
 
 var _translateMode = 'chinese'; // 'chinese' | 'bilingual' | 'off'
@@ -282,10 +283,16 @@ var _translationObserver = null;
 
 function startTranslationObserver()
 {
-    if (!_translator || _translationObserver) return;
+    if (!_translator || _translationObserver) {
+        console.log('[apphooks] observer skipped: translator=', !!_translator, 'observer=', !!_translationObserver);
+        return;
+    }
 
     var winport = document.getElementById('windowport');
-    if (!winport) return;
+    if (!winport) {
+        console.log('[apphooks] windowport not found');
+        return;
+    }
 
     _translationObserver = new MutationObserver(function(mutations) {
         if (!_translator.isTranslationEnabled() || _translateMode === 'off') return;
@@ -320,18 +327,17 @@ function translateTextNode(textNode)
     if (!val || !val.trim() || val.trim().length < 2) return;
     var parent = textNode.parentElement;
     if (parent && parent.getAttribute('data-translated')) return;
-    // Skip style input nodes
     if (parent && parent.classList && parent.classList.contains('Style_input')) return;
 
+    console.log('[apphooks] translating:', val.substring(0, 50));
     _translator.translateLongText(val).then(function(translated) {
-        if (!translated || translated === val) return;
+        if (!translated || translated === val) {
+            console.log('[apphooks] translation unchanged');
+            return;
+        }
+        console.log('[apphooks] translated:', translated.substring(0, 50));
 
         if (_translateMode === 'bilingual') {
-            // Bilingual mode: show translation below original
-            var wrapper = document.createElement('span');
-            wrapper.className = 'TranslatedBlock';
-            wrapper.setAttribute('data-translated', '1');
-
             var transEl = document.createElement('span');
             transEl.className = 'TranslationText';
             transEl.textContent = translated;
@@ -340,12 +346,16 @@ function translateTextNode(textNode)
             parent.insertBefore(transEl, null);
             parent.setAttribute('data-translated', '1');
         } else {
-            // Pure Chinese mode: replace text
             textNode.textContent = translated;
             if (parent) {
                 parent.title = val;
                 parent.setAttribute('data-translated', '1');
             }
+        }
+    }).catch(function(err) {
+        console.error('[apphooks] translation error:', err);
+    });
+}
         }
     });
 }
@@ -399,6 +409,7 @@ for (var name in namespace) {
 }
 
 $(document).ready(function() {
+    console.log('[apphooks] document ready');
     searchbar.construct_searchbar();
     startTranslationObserver();
 });

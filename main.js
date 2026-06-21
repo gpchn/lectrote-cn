@@ -1008,7 +1008,7 @@ function open_about_window()
         width: 650, height: 450,
         backgroundColor: (electron.nativeTheme.shouldUseDarkColors ? '#000' : '#FFF'),
         useContentSize: true,
-        resizable: false
+        minWidth: 400, minHeight: 300
     };
     if (main_extension.about_window_size) {
         if (main_extension.about_window_size.width)
@@ -1060,7 +1060,7 @@ function open_prefs_window()
         width: 600, height: 530,
         backgroundColor: (electron.nativeTheme.shouldUseDarkColors ? '#000' : '#FFF'),
         useContentSize: true,
-        resizable: false
+        minWidth: 400, minHeight: 300
     };
     window_position_prefs(winopts, 'prefswin');
     if (window_icon)

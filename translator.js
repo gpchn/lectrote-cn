@@ -4,28 +4,25 @@ var translate_api = null;
 var fs = null;
 var path_mod = null;
 var translationEnabled = true;
-var queue = [];
-var processing = false;
-var MAX_CONCURRENT = 2;
-var activeCount = 0;
-var cacheSaveTimer = null;
-
-// Per-game cache
 var currentGameId = null;
 var memoryCache = new Map();
 var cacheDir = null;
 var MAX_CACHE_PER_GAME = 2000;
+var cacheSaveTimer = null;
+var queue = [];
+var processing = false;
+var activeCount = 0;
+var MAX_CONCURRENT = 2;
 
 // --- Init ---
 try {
-    translate_api = require('bing-translate-api');
+    fs = require('fs');
+    path_mod = require('path');
 } catch(e) {
-    console.log('[translator] bing-translate-api not available');
+    console.error('[translator] fs/path unavailable');
 }
 
 try {
-    fs = require('fs');
-    path_mod = require('path');
     var electron = require('electron');
     var app = electron.app || (electron.remote && electron.remote.app);
     if (app) {
@@ -33,89 +30,75 @@ try {
     } else {
         cacheDir = path_mod.join(process.cwd(), '.translation-cache');
     }
-    if (!fs.existsSync(cacheDir)) {
+    if (cacheDir && fs && !fs.existsSync(cacheDir)) {
         fs.mkdirSync(cacheDir, { recursive: true });
     }
+} catch(e) {}
+
+try {
+    translate_api = require('bing-translate-api');
+    console.log('[translator] bing-translate-api loaded');
 } catch(e) {
-    console.log('[translator] persistent cache unavailable:', e.message);
+    console.error('[translator] bing-translate-api NOT available:', e.message);
 }
 
 // --- Game ID ---
 function hashString(str) {
     var hash = 0;
     for (var i = 0; i < str.length; i++) {
-        var ch = str.charCodeAt(i);
-        hash = ((hash << 5) - hash) + ch;
+        hash = ((hash << 5) - hash) + str.charCodeAt(i);
         hash = hash & hash;
     }
     return Math.abs(hash).toString(36);
 }
 
+// --- Cache ---
 function getCachePath(gameId) {
-    if (!cacheDir) return null;
-    return path_mod.join(cacheDir, gameId + '.json');
+    return cacheDir ? path_mod.join(cacheDir, gameId + '.json') : null;
 }
 
-// --- Cache load/save ---
 function loadGameCache(gameId) {
     memoryCache.clear();
-    var cachePath = getCachePath(gameId);
-    if (!cachePath || !fs) return;
+    var p = getCachePath(gameId);
+    if (!p || !fs) return;
     try {
-        if (fs.existsSync(cachePath)) {
-            var data = JSON.parse(fs.readFileSync(cachePath, 'utf8'));
+        if (fs.existsSync(p)) {
+            var data = JSON.parse(fs.readFileSync(p, 'utf8'));
             var entries = Object.entries(data);
             var start = Math.max(0, entries.length - MAX_CACHE_PER_GAME);
             for (var i = start; i < entries.length; i++) {
                 memoryCache.set(entries[i][0], entries[i][1]);
             }
-            console.log('[translator] loaded ' + memoryCache.size + ' translations for game ' + gameId);
+            console.log('[translator] loaded ' + memoryCache.size + ' translations for ' + gameId);
         }
     } catch(e) {
-        console.log('[translator] failed to load cache:', e.message);
+        console.log('[translator] cache load error:', e.message);
     }
 }
 
 function saveGameCache() {
     if (!currentGameId || !fs) return;
-    var cachePath = getCachePath(currentGameId);
-    if (!cachePath) return;
+    var p = getCachePath(currentGameId);
+    if (!p) return;
     if (cacheSaveTimer) return;
     cacheSaveTimer = setTimeout(function() {
         cacheSaveTimer = null;
         try {
-            if (!cacheDir || !fs.existsSync(cacheDir)) {
-                fs.mkdirSync(cacheDir, { recursive: true });
-            }
+            if (cacheDir && !fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
             var obj = {};
-            memoryCache.forEach(function(val, key) { obj[key] = val; });
-            fs.writeFileSync(cachePath, JSON.stringify(obj), 'utf8');
-        } catch(e) {
-            console.log('[translator] failed to save cache:', e.message);
-        }
+            memoryCache.forEach(function(v, k) { obj[k] = v; });
+            fs.writeFileSync(p, JSON.stringify(obj), 'utf8');
+        } catch(e) {}
     }, 1500);
 }
 
-// --- Game switching ---
 function setGame(gamePath, gameSignature) {
-    // Save old cache first
-    if (currentGameId && memoryCache.size > 0) {
-        saveGameCache();
-    }
-
-    // Determine new game ID (prefer signature, fallback to path hash)
-    var newId;
-    if (gameSignature) {
-        newId = 'sig_' + hashString(gameSignature);
-    } else if (gamePath) {
-        newId = 'path_' + hashString(gamePath);
-    } else {
-        newId = 'default';
-    }
-
+    if (currentGameId && memoryCache.size > 0) saveGameCache();
+    var newId = gameSignature ? 'sig_' + hashString(gameSignature) : (gamePath ? 'path_' + hashString(gamePath) : 'default');
     if (newId !== currentGameId) {
         currentGameId = newId;
         loadGameCache(newId);
+        console.log('[translator] game:', newId);
     }
 }
 
@@ -144,8 +127,7 @@ function processQueue() {
             var translated = res.translation || item.text;
             memoryCache.set(item.text, translated);
             if (memoryCache.size > MAX_CACHE_PER_GAME) {
-                var firstKey = memoryCache.keys().next().value;
-                memoryCache.delete(firstKey);
+                memoryCache.delete(memoryCache.keys().next().value);
             }
             saveGameCache();
             item.resolve(translated);
@@ -162,15 +144,11 @@ function processQueue() {
 }
 
 function translateLongText(text) {
-    if (!text || !translationEnabled || !translate_api) return Promise.resolve(text);
-
-    // Fast path: check cache first
+    if (!text || !translationEnabled) return Promise.resolve(text);
     if (memoryCache.has(text)) return Promise.resolve(memoryCache.get(text));
 
     var MAX_LENGTH = 900;
-    if (text.length <= MAX_LENGTH) {
-        return translateText(text);
-    }
+    if (text.length <= MAX_LENGTH) return translateText(text);
 
     var segments = text.split(/(?<=[.!?。！？\n])/);
     var results = [];
@@ -179,36 +157,22 @@ function translateLongText(text) {
     function processNext(idx) {
         if (idx >= segments.length) {
             if (buffer) {
-                return translateText(buffer).then(function(t) {
-                    results.push(t);
-                    return results.join('');
-                });
+                return translateText(buffer).then(function(t) { results.push(t); return results.join(''); });
             }
             return Promise.resolve(results.join(''));
         }
         var seg = segments[idx];
         if (buffer.length + seg.length > MAX_LENGTH && buffer) {
-            return translateText(buffer).then(function(t) {
-                results.push(t);
-                buffer = seg;
-                return processNext(idx + 1);
-            });
+            return translateText(buffer).then(function(t) { results.push(t); buffer = seg; return processNext(idx + 1); });
         }
         buffer += seg;
         return processNext(idx + 1);
     }
-
     return processNext(0);
 }
 
-// --- Controls ---
-function setTranslationEnabled(enabled) {
-    translationEnabled = enabled;
-}
-
-function isTranslationEnabled() {
-    return translationEnabled;
-}
+function setTranslationEnabled(enabled) { translationEnabled = enabled; }
+function isTranslationEnabled() { return translationEnabled; }
 
 module.exports = {
     translateText: translateText,
