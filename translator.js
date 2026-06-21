@@ -1,19 +1,72 @@
 'use strict';
 
 var translate_api = null;
-try {
-    translate_api = require('bing-translate-api');
-} catch(e) {
-    console.log('bing-translate-api not available, translation disabled');
-}
-
+var fs = null;
+var path_mod = null;
 var cache = new Map();
-var MAX_CACHE_SIZE = 1000;
+var MAX_CACHE_SIZE = 2000;
 var translationEnabled = true;
 var queue = [];
 var processing = false;
 var MAX_CONCURRENT = 2;
 var activeCount = 0;
+var cacheFilePath = null;
+var cacheDirty = false;
+var cacheSaveTimer = null;
+
+try {
+    translate_api = require('bing-translate-api');
+} catch(e) {
+    console.log('[translator] bing-translate-api not available');
+}
+
+try {
+    fs = require('fs');
+    path_mod = require('path');
+    var electron = require('electron');
+    if (electron.app) {
+        cacheFilePath = path_mod.join(electron.app.getPath('userData'), 'translation-cache.json');
+    } else if (electron.remote && electron.remote.app) {
+        cacheFilePath = path_mod.join(electron.remote.app.getPath('userData'), 'translation-cache.json');
+    }
+    loadCache();
+} catch(e) {
+    console.log('[translator] persistent cache unavailable, using memory only');
+}
+
+function loadCache() {
+    if (!cacheFilePath || !fs) return;
+    try {
+        if (fs.existsSync(cacheFilePath)) {
+            var data = JSON.parse(fs.readFileSync(cacheFilePath, 'utf8'));
+            var entries = Object.entries(data);
+            // Load most recent entries up to max
+            var start = Math.max(0, entries.length - MAX_CACHE_SIZE);
+            for (var i = start; i < entries.length; i++) {
+                cache.set(entries[i][0], entries[i][1]);
+            }
+            console.log('[translator] loaded ' + cache.size + ' cached translations');
+        }
+    } catch(e) {
+        console.log('[translator] failed to load cache:', e.message);
+    }
+}
+
+function saveCache() {
+    if (!cacheFilePath || !fs) return;
+    if (cacheSaveTimer) return;
+    cacheSaveTimer = setTimeout(function() {
+        cacheSaveTimer = null;
+        try {
+            var obj = {};
+            cache.forEach(function(val, key) { obj[key] = val; });
+            fs.writeFileSync(cacheFilePath, JSON.stringify(obj), 'utf8');
+            console.log('[translator] saved ' + cache.size + ' translations to cache');
+        } catch(e) {
+            console.log('[translator] failed to save cache:', e.message);
+        }
+    }, 2000);
+}
 
 function translateText(text) {
     if (!text || !text.trim()) return Promise.resolve(text);
@@ -38,17 +91,22 @@ function processQueue() {
         .then(function(res) {
             var translated = res.translation || item.text;
             cache.set(item.text, translated);
+            cacheDirty = true;
             if (cache.size > MAX_CACHE_SIZE) {
                 var firstKey = cache.keys().next().value;
                 cache.delete(firstKey);
             }
+            if (cacheDirty) {
+                saveCache();
+                cacheDirty = false;
+            }
             item.resolve(translated);
         })
         .catch(function(err) {
-            console.error('Translation error:', err);
+            console.error('[translator] error:', err.message || err);
             item.resolve(item.text);
         })
-        .finally(function() {
+        .then(function() {
             activeCount--;
             processing = false;
             processQueue();
@@ -64,37 +122,32 @@ function translateLongText(text) {
     }
 
     var segments = text.split(/(?<=[.!?。！？\n])/);
-    var translatedSegments = [];
+    var results = [];
     var buffer = '';
 
-    function processSegment(idx) {
+    function processNext(idx) {
         if (idx >= segments.length) {
-            return Promise.resolve(translatedSegments.join('') + buffer);
-        }
-        var segment = segments[idx];
-        if (buffer.length + segment.length > MAX_LENGTH) {
             if (buffer) {
-                return translateText(buffer).then(function(translated) {
-                    translatedSegments.push(translated);
-                    buffer = segment;
-                    return processSegment(idx + 1);
+                return translateText(buffer).then(function(t) {
+                    results.push(t);
+                    return results.join('');
                 });
             }
-            buffer = segment;
-            return processSegment(idx + 1);
+            return Promise.resolve(results.join(''));
         }
-        buffer += segment;
-        return processSegment(idx + 1);
-    }
-
-    return processSegment(0).then(function(result) {
-        if (buffer) {
-            return translateText(buffer).then(function(translated) {
-                return translatedSegments.join('') + translated;
+        var seg = segments[idx];
+        if (buffer.length + seg.length > MAX_LENGTH && buffer) {
+            return translateText(buffer).then(function(t) {
+                results.push(t);
+                buffer = seg;
+                return processNext(idx + 1);
             });
         }
-        return result;
-    });
+        buffer += seg;
+        return processNext(idx + 1);
+    }
+
+    return processNext(0);
 }
 
 function setTranslationEnabled(enabled) {
