@@ -764,6 +764,9 @@ function launch_game(path)
             funcs.push({ key: 'set_disable_autosave', arg: true });
         }
         funcs.push({
+            key: 'set_auto_translate',
+            arg: prefs.auto_translate });
+        funcs.push({
             key: 'load_named_game',
             arg: {
                 path: game.path, format: kind.id, engine: game.engineid,
