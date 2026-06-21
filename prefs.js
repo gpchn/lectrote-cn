@@ -112,7 +112,6 @@ function setup_with_prefs(prefs, isbound)
     var autoTranslateEl = $('#auto-translate');
     autoTranslateEl.prop('checked', prefs.auto_translate !== false);
     autoTranslateEl.on('change', evhan_auto_translate);
-    }
 
     for (var val of [ 'forever', 'count', 'time' ]) {
         sel = $('#retaintra-'+val);
