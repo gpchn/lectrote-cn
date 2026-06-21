@@ -6,98 +6,124 @@
 <style id="bodycss" type="text/css">
 
 body {
-  background: #E4E4E4;
-  color: black;
+  background: #F5F5F7;
+  color: #1D1D1F;
   font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
-  margin: 0px;
-  font-size: 1.0em;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
 }
 body.DarkMode {
-  background: #343434;
-  color: white;
-}
-
-button {
-  font-size: 1.0em;
-  border: 1px solid #888;
-  border-radius: 4px;
-}
-
-button:active {
-  background: #7788FF;
-}
-
-.DarkMode button {
-  background: #111;
-  color: white;
-}
-
-.DarkMode button:active {
-  background: #5566FF;
-}
-
-.DarkMode button:disabled {
-  background: #555;
-  color: #888;
+  background: #1D1D1F;
+  color: #F5F5F7;
 }
 
 #list {
   position: absolute;
   width: 100%;
-  top: 0px;
-  bottom: 0px;
+  top: 0;
+  bottom: 0;
   overflow-y: scroll;
-  padding-top: 4px;
-  padding-bottom: 8px;
+  padding: 8px;
+  box-sizing: border-box;
 }
 
 .EntryBox {
-  padding-left: 12px;
-  padding-right: 12px;
-  padding-top: 4px;
-  padding-bottom: 4px;
+  padding: 0 4px 4px;
 }
 
 .Entry {
   position: relative;
   background: white;
-  font-size: 0.9em;
-  border-radius: 8px;
-  padding: 8px 16px;
+  font-size: 13px;
+  border-radius: 10px;
+  padding: 12px 16px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: box-shadow 0.15s ease;
 }
-.DarkMode .Entry {
-  background: black;
-  color: white;
+.Entry:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+body.DarkMode .Entry {
+  background: #2C2C2E;
+  box-shadow: none;
+}
+body.DarkMode .Entry:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
 }
 
 .Entry.Selected {
-  background: #7788FF;
+  background: #0066CC;
   color: white;
+  box-shadow: 0 2px 8px rgba(0,102,204,0.3);
 }
-.DarkMode .Entry.Selected {
-  background: #5566FF;
-  color: black;
+body.DarkMode .Entry.Selected {
+  background: #0A84FF;
+  box-shadow: none;
 }
 .InBackground .Entry.Selected {
-  background: #AAAAAA;
+  background: #8E8E93;
 }
-.DarkMode.InBackground .Entry.Selected {
-  background: #666666;
+body.DarkMode.InBackground .Entry.Selected {
+  background: #48484A;
 }
 
 .Entry .Label {
-  font-size: 0.9em;
-  font-style: italic;
+  font-size: 12px;
+  color: #86868B;
+}
+.Entry.Selected .Label {
+  color: rgba(255,255,255,0.7);
 }
 
 .Entry .Title {
-  font-weight: bold;
+  font-weight: 600;
+  margin-bottom: 2px;
 }
 
 .Entry button {
   position: absolute;
-  right: 10px;
-  top: 10px;
+  right: 12px;
+  top: 12px;
+  padding: 6px 14px;
+  border: 1px solid #D1D1D6;
+  border-radius: 6px;
+  background: #F5F5F7;
+  color: #1D1D1F;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.Entry button:hover {
+  background: #E5E5EA;
+}
+.Entry button:active {
+  background: #D1D1D6;
+}
+.Entry.Selected button {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.3);
+  color: white;
+}
+body.DarkMode .Entry button {
+  background: #3A3A3C;
+  border-color: #48484A;
+  color: #F5F5F7;
+}
+body.DarkMode .Entry button:hover {
+  background: #48484A;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: #86868B;
+}
+.empty-state p {
+  margin: 0;
+  font-size: 14px;
 }
 
 </style>

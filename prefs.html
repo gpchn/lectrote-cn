@@ -8,177 +8,282 @@
 <style id="bodycss" type="text/css">
 
 body {
-  background: #EEE;
-  color: black;
+  background: #F5F5F7;
+  color: #1D1D1F;
   font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
-  margin: 0px;
-  font-size: 1.0em;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
 }
 body.DarkMode {
-  background: #2C2C2C;
-  color: white;
+  background: #1D1D1F;
+  color: #F5F5F7;
 }
 
 #content {
-  max-width: 550px;
-  margin: auto;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 24px 24px;
 }
 
 #tabheader {
-  background: #CCC;
-  margin: 0px;
-  text-align: center;
-  font-size: 0.85em;
-  font-weight: bold;
+  display: flex;
+  background: #E8E8ED;
+  margin: 0;
+  padding: 4px;
+  border-radius: 10px;
 }
 .DarkMode #tabheader {
-  background: #555;
+  background: #3A3A3C;
 }
 
 .TabButton {
-  display: inline-block;
-  margin: 0px;
-  padding-top: 4px;
-  padding-bottom: 4px;
-  padding-left: 1em;
-  padding-right: 1em;
-  border: 1px solid #888;
-  border-radius: 4px;
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  margin: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #6E6E73;
+  cursor: default;
+  transition: all 0.15s ease;
+}
+.DarkMode .TabButton {
+  color: #AEAEB2;
 }
 
 .TabContent {
   display: none;
 }
 
-.CurrentTabAppear #tabbutton-appear {
-  background: #AAA;
-}
-.CurrentTabTerp #tabbutton-terp {
-  background: #AAA;
-}
+.CurrentTabAppear #tabbutton-appear,
+.CurrentTabTerp #tabbutton-terp,
 .CurrentTabTra #tabbutton-tra {
-  background: #AAA;
+  background: white;
+  color: #1D1D1F;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 }
-.DarkMode.CurrentTabAppear #tabbutton-appear {
-  background: #888;
-}
-.DarkMode.CurrentTabTerp #tabbutton-terp {
-  background: #888;
-}
+.DarkMode.CurrentTabAppear #tabbutton-appear,
+.DarkMode.CurrentTabTerp #tabbutton-terp,
 .DarkMode.CurrentTabTra #tabbutton-tra {
-  background: #888;
+  background: #48484A;
+  color: #F5F5F7;
 }
 
-.CurrentTabAppear #tabcontent-appear {
-  display: block;
-}
-.CurrentTabTerp #tabcontent-terp {
-  display: block;
-}
+.CurrentTabAppear #tabcontent-appear,
+.CurrentTabTerp #tabcontent-terp,
 .CurrentTabTra #tabcontent-tra {
   display: block;
 }
 
-h2 {
-  font-size: 1.0em;
-  margin-top: 0.5em;
-  margin-bottom: 0.5em;
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+body.DarkMode .card {
+  background: #2C2C2E;
+  box-shadow: none;
+}
+
+.card h2 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 0 0 10px;
+  color: #1D1D1F;
+}
+body.DarkMode .card h2 {
+  color: #F5F5F7;
+}
+
+.FormSection {
+  margin-left: 0;
+  margin-bottom: 0;
+}
+
+.FormSection select {
+  -webkit-appearance: menulist-button;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #D1D1D6;
+  background: #F5F5F7;
+  color: #1D1D1F;
+  width: 100%;
+  max-width: 240px;
+}
+body.DarkMode .FormSection select {
+  background: #3A3A3C;
+  border-color: #48484A;
+  color: #F5F5F7;
+}
+
+select:focus {
+  outline: none;
+  border-color: #0066CC;
+  box-shadow: 0 0 0 3px rgba(0,102,204,0.15);
+}
+
+#input-font {
+  width: 100%;
+  max-width: 220px;
+  display: none;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #D1D1D6;
+  background: #F5F5F7;
+  color: #1D1D1F;
+}
+body.DarkMode #input-font {
+  background: #3A3A3C;
+  border-color: #48484A;
+  color: #F5F5F7;
+}
+
+input[type=text] {
+  font-size: 13px;
+}
+
+input[type=number].InlineField {
+  font-size: 13px;
+  width: 4em;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid #D1D1D6;
+  background: #F5F5F7;
+  color: #1D1D1F;
+}
+body.DarkMode input[type=number].InlineField {
+  background: #3A3A3C;
+  border-color: #48484A;
+  color: #F5F5F7;
+}
+
+input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  background: none;
+  margin: 8px 0;
+}
+
+input[type=range]::-webkit-slider-runnable-track {
+  border-radius: 4px;
+  height: 4px;
+  background: #E5E5EA;
+}
+.DarkMode input[type=range]::-webkit-slider-runnable-track {
+  background: #48484A;
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  background: white;
+  border: 1px solid #D1D1D6;
+  border-radius: 50%;
+  margin-top: -8px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+input[type=range]::-webkit-slider-thumb:hover {
+  box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+}
+body.DarkMode input[type=range]::-webkit-slider-thumb {
+  background: #48484A;
+  border-color: #636366;
+}
+
+.range-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.range-row input[type=range] {
+  flex: 1;
+}
+.range-value {
+  font-size: 12px;
+  color: #6E6E73;
+  min-width: 48px;
+  text-align: right;
+}
+
+.Sample {
+  border-radius: 8px;
+  padding: 12px;
+  background: white;
+  color: #1D1D1F;
+  font-size: 13px;
+}
+.Sample.SepiaTheme {
+  background: #F4EDE1;
+  color: #1D1D1F;
+}
+.Sample.SlateTheme {
+  background: #4D4D4F;
+  color: #F5F5F7;
+}
+.Sample.DarkTheme {
+  background: #1D1D1F;
+  color: #F5F5F7;
+}
+
+.SampleText {
+  line-height: 1.5;
+  font-family: "Lora", "Noto Serif SC", Georgia, serif;
 }
 
 hr {
   border: none;
   height: 1px;
-  background: #AAA;
-  margin-top: 1em;
-  margin-bottom: 1em;
+  background: #E5E5EA;
+  margin: 16px 0;
+}
+body.DarkMode hr {
+  background: #38383A;
 }
 
-.FormSection {
-  margin-left: 2em;
-  margin-bottom: 1em;
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.FormSection select {
-  -webkit-appearance: menulist-button;
-  font-size: 1.0em;
+.radio-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.radio-item input[type=radio] {
+  margin: 0;
 }
 
-.DarkMode select {
-  background: #111;
-  color: white;
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+.checkbox-label input[type=checkbox] {
+  margin: 0;
+  width: 16px;
+  height: 16px;
 }
 
-#input-font {
-  width: 12em;
-  display: none;
+.hint {
+  font-size: 12px;
+  color: #86868B;
+  margin-top: 6px;
+  line-height: 1.4;
 }
-
-input[type=text] {
-  font-size: 1.0em;
-}
-
-input[type=number].InlineField {
-  font-size: 1.0em;
-  width: 4em;
-}
-
-input[type=range] {
-  width: 50%;
-  -webkit-appearance: none;
-  background: none;
-}
-
-input[type=range]::-webkit-slider-runnable-track {
-  border-radius: 6px;
-  height: 12px;
-  background: #F0F0F0;
-  -webkit-box-shadow: inset 0 0 3px rgba(0,0,0,0.8);
-}
-.DarkMode input[type=range]::-webkit-slider-runnable-track {
-  background: #202020;
-  -webkit-box-shadow: inset 0 0 3px rgba(255,255,255,0.9);
-}
-
-input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 18px;
-  height: 18px;
-  background: #DDD;
-  border: 1px solid #666;
-  border-radius: 9px;
-  margin-top: -3px;
-  -webkit-box-shadow: inset 0 0 3px rgba(0,0,0,0.5);
-}
-.DarkMode input[type=range]::-webkit-slider-thumb {
-  background: #444;
-  border: 1px solid #AAA;
-  -webkit-box-shadow: inset 0 0 3px rgba(255,255,255,0.5);
-}
-
-.Sample {
-  max-height: 140px;
-  overflow: auto;
-  font-size: 0.95em;
-  padding: 1em;
-  background: white;
-  color: black;
-}
-
-.Sample.SepiaTheme {
-  background: #F4EDE1;
-  color: black;
-}
-.Sample.SlateTheme {
-  background: #4D4D4F;
-  color: white;
-}
-.Sample.DarkTheme {
-  background: black;
-  color: #FFF4EE;
-}
-
-.SampleText {
-  line-height: 1.4em;
+body.DarkMode .hint {
+  color: #6E6E73;
 }
 
 </style>
@@ -199,49 +304,44 @@ require('./prefs.js');
 <div id="content">
 <div id="tabcontent-appear" class="TabContent">
 
+<div class="card">
 <h2>故事字体</h2>
-
 <div class="FormSection">
-
 <select disabled id="sel-font" name="font">
 <option>&nbsp;--&nbsp;</option>
 </select>
-&nbsp;
 <input id="input-font" type="text">
-
+</div>
 </div>
 
+<div class="card">
 <h2>缩放级别</h2>
-
 <div class="FormSection">
-
+<div class="range-row">
 <input id="range-zoom" name="zoom" type="range">
-&nbsp;
-<span id="display-zoom">--</span>
-
+<span id="display-zoom" class="range-value">--</span>
+</div>
+</div>
 </div>
 
+<div class="card">
 <h2>颜色主题</h2>
-
 <div class="FormSection">
-
 <select disabled id="sel-color-theme" name="color-theme">
 <option>&nbsp;--&nbsp;</option>
 </select>
-
+</div>
 </div>
 
+<div class="card">
 <h2>页边距</h2>
-
 <div class="FormSection">
-
+<div class="range-row">
 <input id="range-margin" name="margin" type="range">
-&nbsp;
-<span id="display-margin">--</span>
-
+<span id="display-margin" class="range-value">--</span>
 </div>
-
-<hr>
+</div>
+</div>
 
 <div class="Sample">
 <div class="SampleText">
@@ -254,57 +354,52 @@ require('./prefs.js');
 </div>
 <div id="tabcontent-terp" class="TabContent">
 
+<div class="card">
 <h2>Glulx 解释器</h2>
-
 <div class="FormSection">
-
 <select disabled id="sel-glulx-terp" name="glulx-terp">
 <option>&nbsp;--&nbsp;</option>
 </select>
-
+</div>
 </div>
 
 </div>
 
 <div id="tabcontent-tra" class="TabContent">
 
+<div class="card">
 <h2>保留转录</h2>
-
-<div class="FormSection">
-<div>
+<div class="radio-group">
+<div class="radio-item">
 <input type="radio" name="retaintra" id="retaintra-forever">
 <label for="retaintra-forever">永久</label>
 </div>
-<div>
+<div class="radio-item">
 <input type="radio" name="retaintra" id="retaintra-count">
 <label for="retaintra-count">最近
   <input class="InlineField" id="retain-count" min="1" type="number">
   个转录</label>
 </div>
-<div>
+<div class="radio-item">
 <input type="radio" name="retaintra" id="retaintra-time">
 <label for="retaintra-time">保留
   <input class="InlineField" id="retain-daycount" min="1" type="number">
   天</label>
 </div>
 </div>
-<div class="FormSection">
-<i>退出 Lectrote 时将删除转录。</i>
+<p class="hint">退出 Lectrote 时将删除转录。</p>
 </div>
 
 </div>
 
-<hr>
-
+<div class="card">
 <h2>自动翻译</h2>
-
 <div class="FormSection">
-<div>
+<label class="checkbox-label">
 <input type="checkbox" id="auto-translate" checked>
-<label for="auto-translate">启用游戏文本自动英译中</label>
-</div>
-<div style="margin-top: 0.5em; font-size: 0.9em; color: #666;">
-启用后，英文游戏文本将自动翻译为中文显示。鼠标悬停可查看原文。
+启用游戏文本自动英译中
+</label>
+<p class="hint">启用后，英文游戏文本将自动翻译为中文显示。鼠标悬停可查看原文。</p>
 </div>
 </div>
 
