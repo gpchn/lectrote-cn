@@ -582,11 +582,11 @@ function select_load_game()
         var arr = [];
         for (var ix=0; ix<filters.length; ix++)
             arr = arr.concat(filters[ix].extensions);
-        filters.unshift({ name: 'All IF Files', extensions: arr });
+        filters.unshift({ name: '所有 IF 文件', extensions: arr });
     }
 
     var opts = {
-        title: 'Select an IF game file',
+        title: '选择 IF 游戏文件',
         properties: ['openFile'],
         filters: filters,
     };
@@ -615,12 +615,12 @@ function launch_game(path)
         kind = game_file_discriminate(path);
     }
     catch (ex) {
-        electron.dialog.showErrorBox('The game file could not be read.', ''+ex);
+        electron.dialog.showErrorBox('无法读取游戏文件。', ''+ex);
         return;
     }
 
     if (!kind) {
-        electron.dialog.showErrorBox('Could not recognize game file.', path);
+        electron.dialog.showErrorBox('无法识别游戏文件。', path);
         return;
     }
 
@@ -821,8 +821,8 @@ function reset_game(game)
 
     var winopts = {
         type: 'question',
-        message: 'Are you sure you want to reset the game to the beginning? This will discard all your progress since your last SAVE command.',
-        buttons: ['Reset', 'Cancel'],
+        message: '确定要重置游戏吗？这将丢弃自上次 SAVE 命令以来的所有进度。',
+        buttons: ['重置', '取消'],
         cancelId: 1
     };
     if (window_icon)
@@ -854,7 +854,7 @@ function open_transcript_display_window(filename)
         filename,
         open_transcript_display_window_next,
         (ex) => {
-            electron.dialog.showErrorBox('The transcript could not be read.', ''+ex);
+            electron.dialog.showErrorBox('无法读取转录文件。', ''+ex);
         });
 }
 
@@ -1182,9 +1182,9 @@ function try_save_transcript_text(filename, fromwin)
         filename,
         (dat) => {
             var opts = {
-                title: 'Save transcript as text',
-                message: 'Transcript for "' + dat.title + '"',
-                filters: [ { name: 'Text', extensions: ['txt'] } ],
+                title: '将转录另存为文本',
+                message: '转录 - "' + dat.title + '"',
+                filters: [ { name: '文本', extensions: ['txt'] } ],
                 properties: ['dontAddToRecent'],
             };
 
@@ -1198,12 +1198,12 @@ function try_save_transcript_text(filename, fromwin)
                 traread.stanzas_write_to_file(res.filePath, dat.path, writeopts)
                     .then(() => {})
                     .catch((ex) => {
-                        electron.dialog.showErrorBox('Unable to write.', ''+ex);
+                        electron.dialog.showErrorBox('写入失败。', ''+ex);
                     });
             });
         },
         (ex) => {
-            electron.dialog.showErrorBox('This does not appear to be a transcript.', ''+ex);
+            electron.dialog.showErrorBox('这似乎不是转录文件。', ''+ex);
         });
 }
 
@@ -1214,9 +1214,9 @@ function try_delete_transcript(filename, fromwin)
         (dat) => {
             var winopts = {
                 type: 'question',
-                message: 'Really delete this transcript?',
-                detail: 'Transcript for "' + dat.title + '"',
-                buttons: ['Yes', 'No'],
+                message: '确定要删除此转录吗？',
+                detail: '转录 - "' + dat.title + '"',
+                buttons: ['是', '否'],
                 cancelId: 1
             };
             if (window_icon)
@@ -1237,12 +1237,12 @@ function try_delete_transcript(filename, fromwin)
                         transcriptwin.send('reload_transcripts');
                 }
                 catch (ex) { 
-                    electron.dialog.showErrorBox('Unable to delete.', ''+ex);
+                    electron.dialog.showErrorBox('删除失败。', ''+ex);
                 }
             }
         },
         (ex) => {
-            electron.dialog.showErrorBox('This does not appear to be a transcript.', ''+ex);
+            electron.dialog.showErrorBox('这似乎不是转录文件。', ''+ex);
         });
 }
 
@@ -1413,9 +1413,9 @@ function export_game_file(path)
     var filename = path_mod.basename(path);
 
     var opts = {
-        title: 'Export a portable game file',
+        title: '导出便携游戏文件',
         defaultPath: filename,
-        filters: [ { name: 'Game File', extensions: [suffix] } ]
+        filters: [ { name: '游戏文件', extensions: [suffix] } ]
     };
 
     electron.dialog.showSaveDialog(opts).then(function(res) {
@@ -1426,7 +1426,7 @@ function export_game_file(path)
             return;
         copy_file(path, destpath, function(ex) {
             if (ex)
-                electron.dialog.showErrorBox('Export failed', ''+ex);
+                electron.dialog.showErrorBox('导出失败', ''+ex);
         });
     });
 }
@@ -1499,11 +1499,11 @@ function construct_menu_template(wintype)
 
     var template = [
     {
-        label: 'File',
+        label: '文件',
         id: 'menu_file',
         submenu: [
         {
-            label: 'Open Game...',
+            label: '打开游戏...',
             id: 'open_game',
             accelerator: 'CmdOrCtrl+O',
             click: function() {
@@ -1511,14 +1511,14 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Open Recent',
+            label: '打开最近的游戏',
             id: 'open_recent',
             type: 'submenu',
             submenu: construct_recent_game_menu()
         },
         { type: 'separator' },
         {
-            label: 'Open Transcript',
+            label: '打开转录',
             id: 'open_transcript_display',
             enabled: false,
             click: function(item, win) {
@@ -1533,7 +1533,7 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Save as Text...',
+            label: '另存为文本...',
             id: 'save_transcript_text',
             enabled: false,
             click: function(item, win) {
@@ -1543,7 +1543,7 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Delete Transcript',
+            label: '删除转录',
             id: 'delete_transcript',
             enabled: false,
             click: function(item, win) {
@@ -1553,7 +1553,7 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Reset Game...',
+            label: '重置游戏...',
             id: 'reset_game',
             accelerator: 'CmdOrCtrl+R',
             enabled: isgame,
@@ -1565,7 +1565,7 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Export Portable Game File...',
+            label: '导出便携游戏文件...',
             id: 'export_game',
             visible: (isbound && get_export_game_path() != null),
             click: function(item, win) {
@@ -1573,7 +1573,7 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Show File Location',
+            label: '显示文件位置',
             id: 'show_file_location',
             enabled: false,
             click: function(item, win) {
@@ -1600,14 +1600,14 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Close Window',
+            label: '关闭窗口',
             id: 'close_window',
             accelerator: 'CmdOrCtrl+W',
             role: 'close'
         },
         { type: 'separator' },
         {
-            label: 'Transcript Browser',
+            label: '转录浏览器',
             accelerator: 'CmdOrCtrl+Shift+T',
             click: function(item, win) {
                 if (!transcriptwin)
@@ -1619,34 +1619,34 @@ function construct_menu_template(wintype)
         ]
     },
     {
-        label: 'Edit',
+        label: '编辑',
         id: 'menu_edit',
         submenu: [
         {
-            label: 'Cut',
+            label: '剪切',
             accelerator: 'CmdOrCtrl+X',
             enabled: isgame,
             role: 'cut'
         },
         {
-            label: 'Copy',
+            label: '复制',
             accelerator: 'CmdOrCtrl+C',
             role: 'copy'
         },
         {
-            label: 'Paste',
+            label: '粘贴',
             accelerator: 'CmdOrCtrl+V',
             enabled: isgame,
             role: 'paste'
         },
         {
-            label: 'Select All',
+            label: '全选',
             accelerator: 'CmdOrCtrl+A',
             role: 'selectall'
         },
         { type: 'separator' },
         {
-            label: 'Find...',
+            label: '查找...',
             id: 'find',
             accelerator: 'CmdOrCtrl+F',
             enabled: (isgame || istrashow),
@@ -1658,7 +1658,7 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Find Next',
+            label: '查找下一个',
             id: 'find_next',
             accelerator: 'CmdOrCtrl+G',
             enabled: (isgame || istrashow),
@@ -1670,7 +1670,7 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Find Previous',
+            label: '查找上一个',
             id: 'find_prev',
             accelerator: 'CmdOrCtrl+Shift+G',
             enabled: (isgame || istrashow),
@@ -1683,7 +1683,7 @@ function construct_menu_template(wintype)
         },
         { type: 'separator' },
         {
-            label: 'Preferences',
+            label: '偏好设置',
             id: 'preferences',
             accelerator: 'CmdOrCtrl+,',
             enabled: (wintype != 'prefs'),
@@ -1697,11 +1697,11 @@ function construct_menu_template(wintype)
         ]
     },
     {
-        label: 'View',
+        label: '视图',
         id: 'menu_view',
         submenu: [
         {
-            label: 'Zoom In',
+            label: '放大',
             accelerator: 'CmdOrCtrl+=',
             click: function(item, win) {
                 prefs.gamewin_zoomlevel += 1;
@@ -1715,7 +1715,7 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Zoom Normal',
+            label: '正常缩放',
             accelerator: 'CmdOrCtrl+0',
             click: function(item, win) {
                 prefs.gamewin_zoomlevel = 0;
@@ -1727,7 +1727,7 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Zoom Out',
+            label: '缩小',
             accelerator: 'CmdOrCtrl+-',
             click: function(item, win) {
                 prefs.gamewin_zoomlevel -= 1;
@@ -1741,7 +1741,7 @@ function construct_menu_template(wintype)
             }
         },
         {
-            label: 'Show Transcript Timestamps',
+            label: '显示转录时间戳',
             id: 'show_transcript_timestamps',
             type: 'checkbox',
             click: function(item, win) {
@@ -1754,7 +1754,7 @@ function construct_menu_template(wintype)
         },
         { type: 'separator' },
         {
-            label: 'Display Cover Art',
+            label: '显示封面艺术',
             id: 'view_cover_art',
             enabled: false,
             click: function(item, win) {
@@ -1770,22 +1770,22 @@ function construct_menu_template(wintype)
         ]
     },
     {
-        label: 'Window',
+        label: '窗口',
         id: 'menu_window',
         role: 'window',
         submenu: [
         {
-            label: 'Minimize',
+            label: '最小化',
             id: 'minimize_window',
             role: 'minimize'
         },
         {
-            label: 'Full Screen',
+            label: '全屏',
             id: 'fullscreen_window',
             role: 'togglefullscreen'
         },
         {
-            label: 'Toggle Developer Tools',
+            label: '切换开发者工具',
             id: 'toggle_devel_tools',
             accelerator: (function() {
                 if (process.platform == 'darwin')
@@ -1801,12 +1801,12 @@ function construct_menu_template(wintype)
         ]
     },
     {
-        label: 'Help',
+        label: '帮助',
         id: 'menu_help',
         role: 'help',
         submenu: [
         {
-            label: 'IF Reference Card',
+            label: 'IF 参考卡',
             id: 'if_ref_card',
             enabled: (wintype != 'card'),
             click: function(item, win) {
@@ -1847,7 +1847,7 @@ function construct_menu_template(wintype)
             label: name,
             submenu: [
             {
-                label: 'About ' + name,
+                label: '关于 ' + name,
                 id: 'about_app',
                 enabled: (wintype != 'about'),
                 click: function() {
@@ -1860,28 +1860,28 @@ function construct_menu_template(wintype)
             },
             { type: 'separator' },
             {
-                label: 'Services',
+                label: '服务',
                 role: 'services',
                 submenu: []
             },
             { type: 'separator' },
             {
-                label: 'Hide ' + name,
+                label: '隐藏 ' + name,
                 accelerator: 'Command+H',
                 role: 'hide'
             },
             {
-                label: 'Hide Others',
+                label: '隐藏其他',
                 accelerator: 'Command+Alt+H',
                 role: 'hideothers'
             },
             {
-                label: 'Show All',
+                label: '显示全部',
                 role: 'unhide'
             },
             { type: 'separator' },
             {
-                label: 'Quit',
+                label: '退出',
                 accelerator: 'Command+Q',
                 click: function() { app.quit(); }
             },
@@ -1895,7 +1895,7 @@ function construct_menu_template(wintype)
         var stanza = find_in_template(template, 'menu_help');
         if (stanza) {
             stanza.submenu.push({
-                label: 'About ' + name,
+                label: '关于 ' + name,
                 id: 'about_app',
                 enabled: (wintype != 'about'),
                 click: function(item, win) {
@@ -2227,7 +2227,7 @@ app.on('ready', function() {
 
         var traymenu = electron.Menu.buildFromTemplate([
             {
-                label: 'Quit', click: function() { app.quit(); }
+                label: '退出', click: function() { app.quit(); }
             }
         ]);
         tray_icon.setContextMenu(traymenu)
