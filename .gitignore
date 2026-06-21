@@ -3,3 +3,5 @@ package-lock.json
 dist
 tempapp
 pack-dmg-spec-tmp.json
+.translation-cache/
+.translation-cache.json
