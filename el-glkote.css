@@ -381,4 +381,16 @@ a {
 .Style_user2 {
 }
 
+/* Translation styles (lectrote-cn) */
+.TranslationText {
+  display: block;
+  color: #1a7f37;
+  font-style: italic;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+.DarkTheme .TranslationText {
+  color: #7ee787;
+}
+
 /* End of GlkOte default stylesheet. */

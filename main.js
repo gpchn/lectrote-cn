@@ -35,7 +35,8 @@ var prefs = {
     traretain_count: 30,
     traretain_daycount: 30,
     glulx_terp: 'quixe',
-    auto_translate: true
+    auto_translate: true,
+    translate_mode: 'chinese'
     // could also have zcode_terp, hugo_terp, ink-json_terp here. (I know, ink-json_terp is ugly, I should rename that.)
 };
 var prefspath = path_mod.join(app.getPath('userData'), 'lectrote-prefs.json');
@@ -766,6 +767,9 @@ function launch_game(path)
         funcs.push({
             key: 'set_auto_translate',
             arg: prefs.auto_translate });
+        funcs.push({
+            key: 'set_translate_mode',
+            arg: prefs.translate_mode || 'chinese' });
         funcs.push({
             key: 'load_named_game',
             arg: {
@@ -2154,6 +2158,14 @@ electron.ipcMain.on('pref_auto_translate', function(ev, arg) {
     note_prefs_dirty();
     for (var win of get_all_game_trashow_windows()) {
         invoke_app_hook(win, 'set_auto_translate', arg);
+    }
+});
+
+electron.ipcMain.on('pref_translate_mode', function(ev, arg) {
+    prefs.translate_mode = arg;
+    note_prefs_dirty();
+    for (var win of get_all_game_trashow_windows()) {
+        invoke_app_hook(win, 'set_translate_mode', arg);
     }
 });
 

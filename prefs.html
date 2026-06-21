@@ -405,7 +405,23 @@ require('./prefs.js');
 <input type="checkbox" id="auto-translate" checked>
 启用游戏文本自动英译中
 </label>
-<p class="hint">启用后，英文游戏文本将自动翻译为中文显示。鼠标悬停可查看原文。</p>
+</div>
+</div>
+
+<div class="card">
+<h2>显示模式</h2>
+<div class="FormSection">
+<div class="radio-group">
+<div class="radio-item">
+<input type="radio" name="transmode" id="transmode-chinese" value="chinese" checked>
+<label for="transmode-chinese">纯中文 — 替换原文，悬停查看</label>
+</div>
+<div class="radio-item">
+<input type="radio" name="transmode" id="transmode-bilingual" value="bilingual">
+<label for="transmode-bilingual">双语对照 — 原文 + 译文并排显示</label>
+</div>
+</div>
+<p class="hint">选择游戏文本的翻译显示方式。</p>
 </div>
 </div>
 
@@ -414,6 +430,7 @@ require('./prefs.js');
 <p class="hint" style="margin: 0;">
 使用 Bing 翻译服务，免费且无需 API Key。
 支持 Glulx、Z-code、Hugo、TADS、Adrift 4 和 Ink 格式的游戏。
+翻译随游戏文本实时输出，无需等待全部翻译完成。
 </p>
 </div>
 

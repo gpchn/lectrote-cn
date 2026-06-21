@@ -113,6 +113,10 @@ function setup_with_prefs(prefs, isbound)
     autoTranslateEl.prop('checked', prefs.auto_translate !== false);
     autoTranslateEl.on('change', evhan_auto_translate);
 
+    var transMode = prefs.translate_mode || 'chinese';
+    $('input[name=transmode][value=' + transMode + ']').prop('checked', true);
+    $('input[name=transmode]').on('change', evhan_translate_mode);
+
     for (var val of [ 'forever', 'count', 'time' ]) {
         sel = $('#retaintra-'+val);
         if (prefs.traretain_for == val) 
@@ -354,6 +358,12 @@ function evhan_auto_translate()
 {
     var enabled = $('#auto-translate').prop('checked');
     electron.ipcRenderer.send('pref_auto_translate', enabled);
+}
+
+function evhan_translate_mode()
+{
+    var mode = $('input[name=transmode]:checked').val();
+    electron.ipcRenderer.send('pref_translate_mode', mode);
 }
 
 function evhan_retain_transcripts(ev)

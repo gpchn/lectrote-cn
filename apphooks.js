@@ -257,10 +257,22 @@ try {
     console.log('[apphooks] translator not available');
 }
 
+var _translateMode = 'chinese'; // 'chinese' | 'bilingual' | 'off'
+
 function set_auto_translate(enabled)
 {
     if (_translator) {
         _translator.setTranslationEnabled(enabled);
+        if (!enabled) _translateMode = 'off';
+        else if (_translateMode === 'off') _translateMode = 'chinese';
+    }
+}
+
+function set_translate_mode(mode)
+{
+    _translateMode = mode;
+    if (_translator) {
+        _translator.setTranslationEnabled(mode !== 'off');
     }
 }
 
@@ -276,14 +288,13 @@ function startTranslationObserver()
     if (!winport) return;
 
     _translationObserver = new MutationObserver(function(mutations) {
-        if (!_translator.isTranslationEnabled()) return;
+        if (!_translator.isTranslationEnabled() || _translateMode === 'off') return;
 
         for (var i = 0; i < mutations.length; i++) {
             var nodes = mutations[i].addedNodes;
             for (var j = 0; j < nodes.length; j++) {
                 var node = nodes[j];
                 if (node.nodeType === 3) {
-                    // Text node — translate it
                     translateTextNode(node);
                 } else if (node.nodeType === 1 && node.classList &&
                            (node.classList.contains('Style_normal') ||
@@ -292,9 +303,7 @@ function startTranslationObserver()
                             node.classList.contains('Style_subheader') ||
                             node.classList.contains('Style_alert') ||
                             node.classList.contains('Style_note') ||
-                            node.classList.contains('Style_input') ||
                             node.classList.contains('Style_preformatted'))) {
-                    // Styled text span — translate its text content
                     translateTextContent(node);
                 }
             }
@@ -302,22 +311,40 @@ function startTranslationObserver()
     });
 
     _translationObserver.observe(winport, { childList: true, subtree: true });
-    console.log('[apphooks] translation observer started');
+    console.log('[apphooks] translation observer started, mode:', _translateMode);
 }
 
 function translateTextNode(textNode)
 {
     var val = textNode.textContent;
     if (!val || !val.trim() || val.trim().length < 2) return;
-    // Skip already-translated nodes
-    if (textNode.parentElement && textNode.parentElement.getAttribute('data-translated')) return;
+    var parent = textNode.parentElement;
+    if (parent && parent.getAttribute('data-translated')) return;
+    // Skip style input nodes
+    if (parent && parent.classList && parent.classList.contains('Style_input')) return;
 
     _translator.translateLongText(val).then(function(translated) {
-        if (translated && translated !== val) {
+        if (!translated || translated === val) return;
+
+        if (_translateMode === 'bilingual') {
+            // Bilingual mode: show translation below original
+            var wrapper = document.createElement('span');
+            wrapper.className = 'TranslatedBlock';
+            wrapper.setAttribute('data-translated', '1');
+
+            var transEl = document.createElement('span');
+            transEl.className = 'TranslationText';
+            transEl.textContent = translated;
+
+            textNode.textContent = val + '\n';
+            parent.insertBefore(transEl, null);
+            parent.setAttribute('data-translated', '1');
+        } else {
+            // Pure Chinese mode: replace text
             textNode.textContent = translated;
-            if (textNode.parentElement) {
-                textNode.parentElement.title = val;
-                textNode.parentElement.setAttribute('data-translated', '1');
+            if (parent) {
+                parent.title = val;
+                parent.setAttribute('data-translated', '1');
             }
         }
     });
@@ -325,9 +352,19 @@ function translateTextNode(textNode)
 
 function translateTextContent(spanEl)
 {
-    // Only translate leaf spans with direct text
     if (spanEl.childNodes.length === 1 && spanEl.childNodes[0].nodeType === 3) {
         translateTextNode(spanEl.childNodes[0]);
+    }
+}
+
+/* Reset translation marks when game reloads */
+function clearTranslationMarks()
+{
+    var winport = document.getElementById('windowport');
+    if (!winport) return;
+    var els = winport.querySelectorAll('[data-translated]');
+    for (var i = 0; i < els.length; i++) {
+        els[i].removeAttribute('data-translated');
     }
 }
     
@@ -341,6 +378,8 @@ const namespace = {
     set_color_theme : set_color_theme,
     set_font : set_font,
     set_auto_translate : set_auto_translate,
+    set_translate_mode : set_translate_mode,
+    clear_translation_marks : clearTranslationMarks,
     search_request : searchbar.search_request,
     sequence : sequence
 };
