@@ -34,7 +34,8 @@ var prefs = {
     traretain_for: 'forever',
     traretain_count: 30,
     traretain_daycount: 30,
-    glulx_terp: 'quixe'   // engine.id from formats.js
+    glulx_terp: 'quixe',
+    auto_translate: true
     // could also have zcode_terp, hugo_terp, ink-json_terp here. (I know, ink-json_terp is ugly, I should rename that.)
 };
 var prefspath = path_mod.join(app.getPath('userData'), 'lectrote-prefs.json');
@@ -1766,6 +1767,23 @@ function construct_menu_template(wintype)
                     dat = main_extension.cover_image_info;
                 invoke_app_hook(game.win, 'display_cover_art', dat);
             }
+        },
+        { type: 'separator' },
+        {
+            label: '自动翻译游戏文本',
+            id: 'auto_translate',
+            type: 'checkbox',
+            checked: prefs.auto_translate,
+            click: function(item, win) {
+                prefs.auto_translate = item.checked;
+                note_prefs_dirty();
+                for (var w of get_all_game_trashow_windows()) {
+                    invoke_app_hook(w, 'set_auto_translate', item.checked);
+                }
+                if (prefswin) {
+                    prefswin.webContents.send('current-prefs', { prefs: prefs, isbound: isbound });
+                }
+            }
         }
         ]
     },
@@ -2126,6 +2144,14 @@ electron.ipcMain.on('pref_traretain_count', function(ev, arg) {
 electron.ipcMain.on('pref_traretain_daycount', function(ev, arg) {
     prefs.traretain_daycount = arg;
     note_prefs_dirty();
+});
+
+electron.ipcMain.on('pref_auto_translate', function(ev, arg) {
+    prefs.auto_translate = arg;
+    note_prefs_dirty();
+    for (var win of get_all_game_trashow_windows()) {
+        invoke_app_hook(win, 'set_auto_translate', arg);
+    }
 });
 
 electron.ipcMain.on('search_done', function(ev, arg) {

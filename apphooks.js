@@ -244,6 +244,20 @@ function sequence(argls)
         func(arg.arg);
     }
 }
+
+var _translator = null;
+try {
+    _translator = require('./translator.js');
+} catch(e) {
+    /* translator not available */
+}
+
+function set_auto_translate(enabled)
+{
+    if (_translator) {
+        _translator.setTranslationEnabled(enabled);
+    }
+}
     
 const namespace = {
     load_named_game : load_named_game,
@@ -254,6 +268,7 @@ const namespace = {
     set_margin_level : set_margin_level,
     set_color_theme : set_color_theme,
     set_font : set_font,
+    set_auto_translate : set_auto_translate,
     search_request : searchbar.search_request,
     sequence : sequence
 };

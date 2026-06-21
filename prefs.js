@@ -109,6 +109,11 @@ function setup_with_prefs(prefs, isbound)
         sel.hide();
     }
 
+    var autoTranslateEl = $('#auto-translate');
+    autoTranslateEl.prop('checked', prefs.auto_translate !== false);
+    autoTranslateEl.on('change', evhan_auto_translate);
+    }
+
     for (var val of [ 'forever', 'count', 'time' ]) {
         sel = $('#retaintra-'+val);
         if (prefs.traretain_for == val) 
@@ -333,6 +338,12 @@ function evhan_glulx_terp()
     var sel = $('#sel-glulx-terp');
     var val = sel.val();
     electron.ipcRenderer.send('pref_glulx_terp', val);
+}
+
+function evhan_auto_translate()
+{
+    var enabled = $('#auto-translate').prop('checked');
+    electron.ipcRenderer.send('pref_auto_translate', enabled);
 }
 
 function evhan_retain_transcripts(ev)
