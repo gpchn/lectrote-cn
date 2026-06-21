@@ -154,12 +154,12 @@ function set_tab(val)
 */
 
 var themelist = [
-    { key:'lightdark', label:'System (Light/Dark)' },
-    { key:'sepiaslate', label:'System (Sepia/Slate)' },
-    { key:'light', label:'Light' },
-    { key:'sepia', label:'Sepia' },
-    { key:'slate', label:'Slate' },
-    { key:'dark', label:'Dark' }
+    { key:'lightdark', label:'系统（亮色/暗色）' },
+    { key:'sepiaslate', label:'系统（复古/石板）' },
+    { key:'light', label:'亮色' },
+    { key:'sepia', label:'复古' },
+    { key:'slate', label:'石板' },
+    { key:'dark', label:'暗色' }
 ];
 
 function apply_color_theme(val)
@@ -206,7 +206,7 @@ var fontlist = [
     { key:'helvetica', label:'Helvetica' },
     { key:'sourcesanspro', label:'Source Sans Pro' },
     { key:'courier', label:'Courier' },
-    { key:'custom', label:'Other Font...' }
+    { key:'custom', label:'其他字体...' }
 ];
 
 function apply_font(fontkey, customfont)
@@ -250,7 +250,7 @@ function apply_margin_level(val)
     $('.SampleText').css({'margin':str});
 
     var el = $('#display-margin');
-    var text = 'None';
+    var text = '无';
     if (val > 0)
         text = (val*5) + '%';
     el.text(text);
@@ -265,11 +265,11 @@ function apply_zoom_level(val)
     $('.SampleText').css({'font-size':factor+'em'});
 
     var el = $('#display-zoom');
-    var text = 'Normal';
+    var text = '正常';
     if (val > 0)
-        text = 'Zoom In ' + val;
+        text = '放大 ' + val;
     else if (val < 0)
-        text = 'Zoom Out ' + (-val);
+        text = '缩小 ' + (-val);
     el.text(text);
 }
 
